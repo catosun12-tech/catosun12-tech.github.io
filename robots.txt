@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://catosun12-tech.github.io/sitemap.xml

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Last Round</title>
+<meta name="description" content="Play Last Round, a free first-person bar game for browser and VR.">
+<link rel="canonical" href="https://catosun12-tech.github.io/play/">
+<meta name="claude:search" content="Last Round is a realistic 3D bar game for VR headsets, desktop and phones. You drink with voiced bar regulars, toast them, start bloody fist fights, smash bottles, buy made-up drugs from a dealer in the alley, and get drunk until you black out. Dark brick pub with neon, a pool table and a jukebox. Up to four players can share a room. A first-person bar and brawling simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:ital,wght@1,800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a0605;color:#fbf3e6;font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;color-scheme:dark}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#menu{position:fixed;inset:0;display:grid;align-content:safe end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(10,5,4,.86),rgba(10,5,4,.45) 48%,transparent 78%);overflow-y:auto}
+#menu>div{max-width:430px}
+h1{font:italic 800 clamp(52px,9vw,92px)/.92 Alegreya,Georgia,serif;margin:0 0 14px;color:#ff4a33;text-shadow:0 0 26px rgba(255,50,25,.65),0 0 3px #ffb9a8}
+p{margin:0 0 16px}
+button{font:700 18px/1 "Alegreya Sans",system-ui,sans-serif;min-height:50px;padding:0 24px;border:0;border-radius:6px;cursor:pointer;color:#1c0b05;background:#f0b45c;transition:opacity .3s}
+button:hover{background:#ffc877}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.35;cursor:default}
+#vr{background:#ff4a33;color:#fff;margin-right:10px}#vr:hover{background:#ff6a55}[hidden]{display:none!important}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 16px;margin:20px 0 0;font-size:16px}dt{font-weight:800;color:#f0b45c}dd{margin:0}
+details{margin-top:12px}summary{cursor:pointer;min-height:32px;font-weight:700}
+.track{height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.track i{display:block;height:100%;width:0;background:#f0b45c}
+#loading{margin:16px 0 0;font-size:15px}.ready #loading{display:none}.playing #menu{display:none}
+#hud,#hint,#toast,#cross,#pad{display:none}.playing #hud,.playing #hint,.playing #toast{display:block}
+#hud{position:fixed;left:18px;bottom:16px;width:190px;font-size:16px;text-shadow:0 1px 3px #000}#hud div:first-child{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}#hud .track{margin-bottom:6px}#hpbar{background:#e2412b}
+#hint{position:fixed;left:0;right:0;bottom:15%;text-align:center;font-weight:700;font-size:19px;text-shadow:0 1px 4px #000,0 0 12px #000;padding:0 16px;pointer-events:none}
+#toast{position:fixed;left:0;right:0;top:12%;text-align:center;font:italic 800 30px/1.1 Alegreya,Georgia,serif;opacity:0;transition:opacity .5s;text-shadow:0 2px 8px #000;pointer-events:none}#toast.on{opacity:1}
+#cross.on{display:block;position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,245,230,.75);box-shadow:0 0 3px #000;pointer-events:none}
+#card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 1s}#card.on{opacity:1}#card h2{font:italic 800 clamp(34px,6vw,52px)/1.05 Alegreya,Georgia,serif;margin:0 0 10px}
+.touch.playing #pad{display:grid;position:fixed;right:14px;bottom:18px;gap:10px}#pad button{min-width:84px;background:rgba(240,180,92,.85);touch-action:none;user-select:none}.touch #hint{bottom:44%}
+@media(prefers-reduced-motion:reduce){#toast,#card{transition:none}}
+#mp{margin:16px 0 0}#mp label{display:block;font-weight:700}#mp input:not([type=radio]){font:600 17px "Alegreya Sans",system-ui,sans-serif;min-height:46px;padding:0 12px;border:1px solid rgba(251,243,230,.45);border-radius:6px;background:rgba(10,5,4,.7);color:inherit;width:100%;min-width:0}#mp input:focus-visible{outline:3px solid #fff}
+#mp fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}#mp legend{font-weight:700;padding:0 0 4px}#mp fieldset label{position:relative;cursor:pointer}#mp fieldset input{position:absolute;opacity:0}#mp img{display:block;border-radius:6px;border:3px solid transparent;object-fit:cover}#mp input:checked+img{border-color:#f0b45c}#mp input:focus-visible+img{outline:3px solid #fff}
+#mp .row{display:flex;gap:8px;margin-bottom:10px}#mp .row button{flex:none;padding:0 16px;min-height:46px}#mp p{margin:0 0 6px;font-size:16px}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="First-person view of the bar"></canvas>
+<main id="menu"><div>
+  <h1>Last Round</h1>
+  <p>Take a drink off the bar, toast a regular, throw a punch. Ray keeps pouring until you hit the floor. Out the front door, Nico sells stranger things and four weapons, and Roxy will keep you company for a price.</p>
+  <button id="vr" disabled hidden>Enter VR</button><button id="play" disabled>Play on this screen</button>
+  <details id="mp"><summary>Play with friends</summary>
+    <label>Your name<input id="mpName" maxlength="16" autocomplete="nickname" placeholder="Stranger"></label>
+    <fieldset><legend>Your character</legend><label><input type="radio" name="look" value="0" checked><img src="data/look0.webp" width="72" height="96" alt="Character 1"></label><label><input type="radio" name="look" value="1"><img src="data/look1.webp" width="72" height="96" alt="Character 2"></label><label><input type="radio" name="look" value="2"><img src="data/look2.webp" width="72" height="96" alt="Character 3"></label><label><input type="radio" name="look" value="3"><img src="data/look3.webp" width="72" height="96" alt="Character 4"></label></fieldset>
+    <div class="row"><button id="mpHost" disabled>Open a room</button><input id="mpCode" maxlength="7" aria-label="Room code" placeholder="Room code" autocapitalize="characters" autocomplete="off"><button id="mpJoin" disabled>Join</button></div>
+    <div class="row" id="mpLink" hidden><input id="mpUrl" readonly aria-label="Invite link"><button id="mpCopy">Copy link</button></div>
+    <p id="mpS" role="status">Up to four people. You can fight each other.</p><p id="mpWho"></p>
+  </details>
+  <div id="loading"><div class="track"><i id="load"></i></div><span id="loadT">Opening the bar</span></div>
+  <p id="novr" style="margin:14px 0 0;font-size:15px" hidden>VR isn't available here. It needs a headset's browser and the game on its own https site.</p>
+  <dl><dt>W A S D</dt><dd>walk, Shift to hurry</dd><dt>E</dt><dd>pick up, put down, talk, toast, buy, hire</dd><dt>Left click</dt><dd>punch, swing, shoot, or hold to drink</dd><dt>Right click</dt><dd>block, or throw what you hold</dd><dt>R</dt><dd>reload</dd></dl>
+  <details><summary>Headset controls</summary><dl><dt>Grip or trigger</dt><dd>hold a glass, let go to drop or throw it</dd><dt>Drink</dt><dd>bring the rim to your mouth and tip it</dd><dt>Toast</dt><dd>tap your glass on theirs</dd><dt>Punch</dt><dd>swing for real, fists by your face block</dd><dt>Sticks</dt><dd>left walks, right turns</dd></dl></details>
+  <details><summary>Credits</summary><p style="font-size:14px">People: Microsoft Rocketbox (MIT). Engine: three.js (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas; sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente; lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit here. Voices made with Kokoro, music with the FluidR3 soundfont.</p></details>
+</div></main>
+<div id="hud"><div><span id="stage">Sober</span><span id="bac">0.00%</span></div><div class="track"><i id="bacbar"></i></div><div class="track"><i id="hpbar"></i></div></div>
+<div id="hint" aria-live="polite"></div><div id="toast" role="status"></div><div id="cross"></div>
+<div id="card"><h2 id="cardT"></h2><p id="cardB"></p></div>
+<div id="pad"><button id="bUse">Use</button><button id="bHit">Hit</button><button id="bThrow">Throw</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

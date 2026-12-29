@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Round: free VR and browser bar game</title>
+<meta name="claude:search" content="Website for Last Round, a free first-person bar game played in the browser, on a phone or in a VR headset. Shows the bar, the fights, the alley dealer's price list, controls for desktop, headset and phone, and a play button. Rooms for up to four players. Dark brick pub at night with red neon. A game landing page.">
+<meta name="description" content="Last Round is a free first-person bar fight game for your browser, phone or VR headset. Drink with the regulars, brawl, and play online with up to three friends.">
+<link rel="canonical" href="https://catosun12-tech.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catosun12-tech.github.io/">
+<meta property="og:title" content="Last Round">
+<meta property="og:description" content="Drink with the regulars. Fight them. Black out. Free in your browser or VR headset.">
+<meta property="og:image" content="https://catosun12-tech.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a0705">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Last Round","url":"https://catosun12-tech.github.io/","image":"https://catosun12-tech.github.io/img/share.jpg","description":"A first-person bar game: drink with the regulars, fight them, black out. Plays in the browser and in VR headsets.","genre":["Simulation","Fighting"],"gamePlatform":["Web browser","WebXR headset"],"playMode":["SinglePlayer","MultiPlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"operatingSystem":"Any","applicationCategory":"Game","contentRating":"Mature: heavy gore, alcohol and fictional drugs","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%233a0f0b'/><path d='M8 6h13l-1.5 21h-10z' fill='%23e8912a'/><path d='M7.6 5h13.8l-.4 6H8z' fill='%23fff1dc'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:ital,wght@1,800&display=swap">
+<style>
+:root{--ox:#33100c;--night:#180806;--green:#12291f;--cream:#fbeedd;--neon:#ff4a33}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--night);color:var(--cream);color-scheme:dark;font:500 17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;font-style:italic;font-weight:800;line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(44px,6.5vw,76px)}h2{font-size:clamp(34px,4.4vw,52px)}
+h3{font-size:19px;font-weight:800;margin:0 0 8px}
+p{margin:0 0 14px;max-width:56ch}a{color:inherit;text-underline-offset:3px}img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.band{padding:clamp(48px,7vw,104px) max(5vw,20px)}.in{max-width:1240px;margin:auto}
+header{position:relative;min-height:min(100svh,980px);display:flex;flex-direction:column;justify-content:space-between;background:url(img/street.webp) 38% 40%/cover}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(24,8,6,.96),rgba(24,8,6,.62) 34%,transparent 62%)}
+header>*{position:relative}
+nav{display:flex;justify-content:flex-end;gap:6px;padding:10px max(5vw,20px)}nav a{min-height:44px;display:grid;place-items:center;padding:0 12px;font-weight:700;text-decoration:none;text-shadow:0 1px 4px #000,0 0 10px #000}nav a:hover{text-decoration:underline}
+.lead{padding:0 max(5vw,20px) clamp(32px,5vw,64px)}.lead p{font-size:20px}
+.btn{display:inline-grid;place-items:center;min-height:56px;padding:0 30px;border-radius:6px;background:var(--neon);color:#1a0402;font-weight:800;font-size:20px;text-decoration:none}.btn:hover{background:#ff705d}
+.fine{font-size:15px;margin:14px 0 0}
+.split{display:grid;gap:clamp(24px,4vw,64px);align-items:center}
+@media(min-width:820px){.split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.split.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}.flip img{order:2}}
+.split img{width:100%;border-radius:4px}
+.wide{position:relative;background:url(img/alley.webp) 60% 45%/cover;min-height:clamp(300px,52vw,700px)}
+.ox{background:var(--ox)}.green{background:var(--green)}
+.menu{display:grid;gap:36px clamp(32px,6vw,96px);margin-top:32px}@media(min-width:760px){.menu{grid-template-columns:1fr 1fr}}
+.menu dl,.keys dl{margin:0}.menu dl div{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:12px 0;border-top:1px solid rgba(251,238,221,.22)}
+.menu dt{font-weight:800;font-size:21px}.menu .p{font-weight:800;font-size:21px;color:#ff8674;grid-column:2;grid-row:1}.menu dd{margin:0}.menu dd:last-child{grid-column:1/-1}
+.keys{display:grid;gap:36px clamp(28px,4vw,56px);margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.keys dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 16px}.keys dt{font-weight:800}.keys dd{margin:0}
+footer{font-size:15px}footer p{max-width:80ch}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Page"><a href="#bar">The bar</a><a href="#alley">The alley</a><a href="#friends">Friends</a><a href="#controls">Controls</a></nav>
+  <div class="lead"><div class="in">
+    <h1>Last Round</h1>
+    <p>Drink with the regulars. Fight them. Drink until the floor comes up to meet you. A first-person bar game for your browser or VR headset, alone or with up to three friends.</p>
+    <a class="btn" href="play/">Play free</a>
+    <p class="fine">Nothing to install, about 40 MB to load. For adults: heavy gore, alcohol and made-up drugs.</p>
+  </div></div>
+</header>
+
+<main>
+<section class="band ox" id="bar"><div class="in split">
+  <img src="img/bar.webp" width="1600" height="900" alt="The bar: brick walls, a long counter with lit shelves of bottles, stools, a jukebox and regulars holding drinks">
+  <div><h2>Ray keeps pouring</h2><p>Lager, stout, rye and tequila wait on the counter. Pick one up, tip it back, and Ray sets down another.</p><p>Clink glasses with the regulars and they'll drink with you and talk to you. As you get drunk the room sways, your aim goes, and eventually you black out and wake up somewhere else.</p></div>
+</div></section>
+
+<section class="band green"><div class="in split flip">
+  <img src="img/fight.webp" width="1600" height="900" loading="lazy" alt="Vince with his fists up and a bloody face, in front of the pool table, as the player throws a punch">
+  <div><h2>Vince was asking for it</h2><p>Swing at anyone and they swing back. Block, throw a glass, break a bottle over somebody's head, or raise your drink to call a truce.</p><p>Wounds open where you land the hit, and blood stays on the floor. Fists knock people out. Weapons take them apart.</p></div>
+</div></section>
+
+<section class="wide" id="alley" role="img" aria-label="A rainy brick alley. Nico stands under an awning beside a crate of vials, with a table of weapons across from him"></section>
+<section class="band ox"><div class="in">
+  <h2>Nico has a table outside</h2><p>Go out the front door. You start with $60, and anyone you knock out has a little more on them.</p>
+  <div class="menu" id="menu"></div>
+</div></section>
+
+<section class="band green"><div class="in split">
+  <img src="img/roxy.webp" width="1200" height="675" loading="lazy" alt="Roxy standing in the rain by a lit window and the alley gate">
+  <div><h2>Roxy has your back</h2><p>She waits by the gate. $40 buys you her company for a while: she'll come in, have a drink, tell you about the bakery she's saving for, and jump in when a fight starts.</p></div>
+</div></section>
+
+<section class="band ox" id="friends"><div class="in split flip">
+  <img src="img/friends.webp" width="1600" height="900" loading="lazy" alt="Another player, named Sam, raising a pint in the middle of the bar while the regulars drink">
+  <div><h2>Bring three friends</h2><p>Open a room from the game's menu and send the link. Up to four of you share the same bar, on any mix of computers, phones and headsets.</p><p>Drink together, take on the regulars together, or settle it between yourselves. The bar runs on the computer of whoever opened the room, so it closes when they leave.</p><a class="btn" href="play/">Open a room</a></div>
+</div></section>
+
+<section class="band" id="controls"><div class="in">
+  <h2>How to play</h2>
+  <div class="keys" id="keys"></div>
+  <p style="margin-top:32px">For VR, open this page in your headset's browser, press Play free, then Enter VR. If it runs slowly, use the <a href="play/?low">lighter version</a>, which turns off shadows and effects.</p>
+  <a class="btn" href="play/">Play free</a>
+</div></section>
+</main>
+
+<footer class="band ox"><div class="in"><p>People: Microsoft Rocketbox (MIT). Engine: three.js (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas. Sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente. Lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit. Voices made with Kokoro, music with the FluidR3 soundfont.</p><p>Everyone and everything in the bar is fictional.</p></div></footer>
+
+<script>{
+const rows = (a) => a.map(([n, p, d]) => `<div><dt>${n}</dt><dd class="p">$${p}</dd><dd>${d}</dd></div>`).join('');
+document.getElementById('menu').innerHTML = [
+  ['On the crate', [['Velvet', 20, 'Colours swim and the room breathes for a minute.'], ['Static', 20, 'You hit harder and hurt less. Then you crash.'], ['Moss', 20, 'Everybody slows down except you.']]],
+  ['On the table', [['Nailed bat', 30, 'Heavy, and not subtle.'], ['Machete', 60, 'Takes off heads, arms and legs.'], ['Pistol', 120, 'Twelve rounds. One to the head is enough.'], ['Sawn-off', 200, 'Two shells. Stand close.']]],
+].map(([t, a]) => `<div><h3>${t}</h3><dl>${rows(a)}</dl></div>`).join('');
+document.getElementById('keys').innerHTML = [
+  ['Keyboard and mouse', [['WASD', 'walk, Shift to hurry'], ['E', 'pick up, buy, talk, toast, hire'], ['Left click', 'punch, swing, fire, or hold to drink'], ['Right click', 'block, or throw what you hold'], ['R', 'reload']]],
+  ['VR headset', [['Sticks', 'left walks, right turns'], ['Grip', 'hold things, let go mid-swing to throw'], ['Trigger', 'fire a gun'], ['Glass', 'bring it to your mouth and tip it'], ['Fists', 'swing for real, raise them to block']]],
+  ['Phone', [['Left side', 'drag to walk'], ['Right side', 'drag to look'], ['Use', 'pick up, buy, talk, toast'], ['Hit', 'punch, fire, or hold to drink'], ['Throw', 'throw, or block with empty hands']]],
+].map(([t, a]) => `<div><h3>${t}</h3><dl>${a.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('');
+}</script>
+</body>
+</html>

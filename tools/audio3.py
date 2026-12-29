@@ -1,0 +1,7 @@
+src=open("tools/audio2.py").read();exec(src[:src.index("d=1.1;")])
+d=.3;tt=t(d);x=bp(R.normal(size=len(tt)),500,3800)*np.exp(-tt/.03)*.8+lp(R.normal(size=len(tt)),600)*np.exp(-tt/.05)
+for k in range(26):add(x,np.sin(2*np.pi*(R.uniform(500,1500)*t(.03)+9000*t(.03)**2))*np.exp(-t(.03)/.008)*R.uniform(.05,.4),R.uniform(.01,.24))
+save('splat',room(np.tanh(x),.08,.25),.7)
+d=.16;x=np.zeros(int(d*SR))
+for k,at in enumerate((0,.012,.021,.05)):add(x,bp(R.normal(size=1800),900,6500)*np.exp(-np.arange(1800)/(170-20*k))*(1-.18*k),at)
+save('crack',room(np.tanh(2*x),.1,.3),.7)
