@@ -1,6 +1,7 @@
 const path = require('path');
 module.exports = async (pg) => { const J = await require('./city_pre.js')(pg); await pg.setViewportSize({ width: 1600, height: 900 }); await pg.addStyleTag({ content: '#hud,#hint,#toast,#cross{display:none!important}' }); await pg.evaluate(() => { dispatchEvent(new Event('resize')); LR.run(.5); });
   const shot = async (n) => { await pg.evaluate(() => { LR.T += 33; LR.frame(LR.T); LR.T += 33; LR.frame(LR.T); }); await pg.screenshot({ path: path.resolve(__dirname, '../out/w_' + n + '.png'), timeout: 60000 }); };
+  if (process.env.P === '4') { await J(() => { LR.go(6.75, -9.55, 1.2, -.13); LR.run(1); LR.go(6.75, -9.55, 1.28, -.13); LR.who('gus').blink = 9; LR.run(.3); }); await shot('mart'); return; }
   if (process.env.P === '3') { await J(() => { const k = LR.who('kyle'); k.drink = () => {}; LR.go(5.9, 12.4, 1.5, -.06); LR.run(1.2); LR.go(5.2, 12.6, 1.35, -.05); k.bub.visible = false; k.sayEnd = 0; k.blink = 9; LR.run(.4); }); await shot('flat'); return; }
   if (process.env.P === '1') {
     await J(() => { LR.go(12.2, 25, -.55, .1); LR.run(2); LR.go(12.2, 25, -.55, .1); LR.run(.034); }); await shot('city');

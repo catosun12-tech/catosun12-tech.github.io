@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import * as W from './world.js';
 import * as A from './audio.js';
 import { loadAnims, loadPeople, clamp, damp, lerp } from './npc.js';
-import { Drink, Vial, Bits, stepProp, GOODS, PRICE } from './props.js';
+import { Drink, Vial, Food, Bits, stepProp, GOODS, FOOD, PRICE } from './props.js';
 import { loadHands } from './hands.js';
 import { Gore } from './gore.js';
 import { Gibs, nearestPart } from './gibs.js';
 import { Weapon, ARMS, loadWeapons, armModel, shoot } from './weapons.js';
 import { makePost } from './post.js';
 import { Net, newCode, cleanCode } from './net.js';
-import { city, loadCity, tickCity, envAt, inBox, CASINO, SHOP, FLAT, cars, carNet, carSee, cruisers } from './city.js';
+import { city, loadCity, tickCity, envAt, inBox, CASINO, SHOP, FLAT, MART, cars, carNet, carSee, cruisers } from './city.js';
 import { loadCrowd, tickCops, hurtSomeone, gunfire, stars, clearHeat, heat, bustMe } from './cops.js';
 import { makeCasino, tickCasino, buttons, press as pressButton, tables } from './casino.js';
 import { makeHud } from './hud.js';
@@ -35,7 +35,7 @@ const stats = { drinks: 0, broke: 0, ko: 0, punches: 0, t0: 0 };
 const game = {
   scene, people: [], props: [], head: new V3(0, EYE, 1), look: new V3(0, 0, -1), fighting: 0, out: false, blobTex: null, labelMat: null,
   get drunk() { return P.drunk; },
-  makeDrink(kind, npc) { const d = GOODS[kind] ? new Vial(kind, this) : new Drink(kind, this); d.noSpill = !!npc; d.level = 1; return d; },
+  makeDrink(kind, npc) { const d = GOODS[kind] ? new Vial(kind, this) : FOOD[kind] ? new Food(kind, this) : new Drink(kind, this); d.noSpill = !!npc; d.level = 1; return d; },
   me: { me: true, pid: 0, get head() { return game.head; }, get out() { return game.out || !running; }, get drunk() { return P.drunk; } }, hitBy: null, net: null, lastHurt: [0, 0, .2, 8, null],
   get cash() { return P.cash; }, pay(n) { P.cash += n; const d = $('cash'); if (d) d.textContent = '$' + P.cash; popCash(n); if (hudVR) hudVR.pop(n); },
   all() { const L = this.people.filter((n) => !n.gone && !n.doze); return this.net.on ? L.concat(this.net.avatars().filter((a) => a.net && !a.net.z)) : L; },
@@ -55,7 +55,7 @@ const game = {
   spawnAs(kn, p) { return ARMS[kn] ? this.spawnArm(kn, p, 0) : this.spawn(kn, p); },
   fit(d) { d.quaternion.setFromAxisAngle(new V3(1, 0, 0), -Math.PI / 2); d.position.set(0, 0, d.kind.weapon ? 0 : d.kind.bottle ? .09 : d.kind.h * .5); },
   clearProps() { this.net.quiet = true; for (const d of [...this.props]) this.remove(d); this.net.quiet = false; },
-  adopt() { for (const d of this.props) { d.own = this.net.id; d.noSpill = false; } for (const s of [...slots, ...stock, ...rack, ...shelf]) { s.d = this.props.find((d) => d.kn === s.kind && (s.pos && !GOODS[s.kind] ? d.position.distanceTo(s.pos) < .3 : d.sale)) || null; s.empty = 0; } },
+  adopt() { for (const d of this.props) { d.own = this.net.id; d.noSpill = false; } for (const s of [...slots, ...stock, ...rack, ...shelf, ...grocery, ...beers]) { s.d = this.props.find((d) => d.kn === s.kind && (s.pos && !GOODS[s.kind] ? d.position.distanceTo(s.pos) < .3 : d.sale)) || null; s.empty = 0; } },
   arrive(id) { const x = [0, .75, -.75, 0][id], z = [1, 1.2, .4, .2][id]; if (renderer.xr.isPresenting) return; P.pos.set(x, 0, z); W.pushOut(P.pos, .28); },
   hurtBy(m) { const v3 = (a) => new V3(...a), by = m.bn !== undefined ? this.people[m.bn] : this.net.players.get(m.by); this.hurtPlayer(m.w, v3(m.d), by, v3(m.a), m.wp || (m.g ? {} : null)); },
   farShot(m) { const p = new V3(...m.f); A.play(m.kn, p, 1); flash.position.copy(p); flash.scale.setScalar(.4); flash.visible = true; flashT = .05; for (const [a, n] of m.h) { this.gore.decal('hole', new V3(...a), new V3(...n), .045); bits.add(new V3(...a), new V3(...n), .8, 2, 0x6b4a38, false); } this.onShot(p, null); },
@@ -64,7 +64,7 @@ const game = {
   onShot(from, who = this.me) { if (this.net.guest) return; if (who) gunfire(from, who); for (const n of this.people) if (n.state === 'home' && Math.random() < .3 && n.pos.distanceTo(from) < 6) setTimeout(() => n.state === 'home' && n.say('watch', 1), 500 + Math.random() * 1200); },
   spawnFrom(g, vel) { const d = this.spawn(g.kn, g.getWorldPosition(new V3()), g.level); g.getWorldQuaternion(d.quaternion); d.vel.copy(vel); d.spin.randomDirection().multiplyScalar(5); d.asleep = false; return d; },
   breakProp(d, dir) {
-    if (d.kind.weapon) return; const mute = this.net.quiet; if (!mute) this.net.ev({ k: 'brk', n: d.nid, d: dir ? dir.toArray() : 0 });
+    if (d.kind.weapon) return; if (d.kind.food) { const p = d.world().clone(); A.play('set', p, .8, .7); bits.add(p, new V3(0, .8, 0), 1.2, 14, d.kind.col, !!d.kind.drink); if (!this.net.quiet) this.net.ev({ k: 'brk', n: d.nid, d: 0 }); const q = this.net.quiet; this.net.quiet = true; this.remove(d); this.net.quiet = q; return; } const mute = this.net.quiet; if (!mute) this.net.ev({ k: 'brk', n: d.nid, d: dir ? dir.toArray() : 0 });
     const p = d.world().clone(); A.play(A.SMASH, p, .9); bits.add(p, (dir ? dir.clone().multiplyScalar(1.4) : new V3()).add(new V3(0, .9, 0)), 1.5, 26, d.kind.bottle ? 0x3a1a05 : 0xdfeeee, false);
     if (d.level > .05) bits.add(p, new V3(0, 1, 0), 1.7, 22, d.kind.col, true);
     this.net.quiet = true; this.remove(d); this.net.quiet = mute; if (mute) return; stats.broke++; const ray = this.people[0]; if (!W.outside(p) && Math.random() < .4) setTimeout(() => ray.say('broke', 1), 900);
@@ -109,8 +109,19 @@ const nico = () => game.people.find((n) => n.cfg.dealer);
 const shelf = [['pump', 25.75, 1.93, 53.9, 1], ['rifle', 25.8, 1.49, 53.9, 1], ['smg', 25.95, 1.05, 53.9, 1], ['hunter', 28.6, 1.93, 53.9, 1], ['axe', 28.6, 1.52, 53.9, 1], ['revolver', 28.85, 1.08, 53.9, 1], ['katana', 25.75, .866, 46.24, 0], ['crowbar', 26.95, .866, 46.24, 0], ['knife', 25.75, .866, 46.52, 0], ['grenade', 27.0, .866, 46.5, 0], ['grenade', 27.2, .866, 46.52, 0], ['grenade', 27.4, .866, 46.5, 0], ['pistol', 28.2, .866, 46.3, 0], ['shotgun', 28.6, .866, 46.5, 0]].map(([kind, x, y, z, up]) => ({
   kind, pos: new V3(x, y, z), d: null, empty: 99, hank: true, tick(dt) { if (this.d && this.d.sale && this.d.parent) { this.empty = 0; return; } this.empty += dt; if (this.empty > 25) { this.d = game.spawnArm(kind, this.pos, -Math.PI / 2); if (up) this.d.hang(this.pos, -Math.PI / 2); this.d.sale = this.d.hank = true; this.empty = 0; } },
 }));
+// Gus's stock on the two shelf ends by the door: [kind, how high, how deep into the shop, how far from the shelf]
+const grocery = [['sandwich', .86, -10.2], ['sandwich', .86, -10.45], ['sandwich', .86, -10.7], ['apple', 1.24, -10.15], ['apple', 1.24, -10.27], ['apple', 1.24, -10.39], ['crisps', 1.24, -10.58], ['crisps', 1.24, -10.75], ['water', .86, -12.65], ['water', .86, -12.77], ['water', .86, -12.89], ['bottle', .86, -13.08], ['bottle', .86, -13.2], ['coffee', 1.24, -12.67], ['coffee', 1.24, -12.81], ['energy', 1.24, -13.0], ['energy', 1.24, -13.1], ['energy', 1.24, -13.2]].map(([kind, y, z]) => ({
+  kind, pos: new V3(4.7, y + .002, z), d: null, empty: 99, tick(dt) { if (this.d && this.d.sale && this.d.parent) { this.empty = 0; return; } this.empty += dt; if (this.empty > 15 && gus() && gus().state === 'home') { this.d = game.spawn(kind, this.pos); this.d.rotation.y = Math.PI / 2; this.d.sale = true; this.empty = 0; } },
+}));
+const gus = () => game.people.find((q) => q.id === 'gus'), seller = (d) => (d.hank || d.position.x > 20 ? game.people.find((q) => q.id === 'hank') : d.kind.food || d.position.z < -5 ? gus() : nico());
+// one bite, or one mouthful
+function bite(h) {
+  const d = h.item, k = d.kind; h.chew = performance.now(); d.left = Math.round(d.level * k.bites) - 1; d.level = d.left / k.bites; A.play(k.drink ? A.GULP : 'chop', null, k.drink ? .8 : .25, k.drink ? 1 : 1.7); buzz(h.side, .3, 50); const n = 1 / k.bites;
+  P.hp = Math.min(100, P.hp + (k.hp || 0) * n); if (k.sober) { P.drunk = Math.max(0, P.drunk - k.sober * n); P.stomach *= 1 - .5 * n; } if (k.line) P.stomach *= 1 - k.line * n; if (k.zip) P.zip = Math.min(90, (P.zip || 0) + k.zip * n);
+  if (d.left <= 0) { d.level = 0; toast(k.zip ? 'You can feel your teeth. Run!' : k.sober ? 'Your head clears a little.' : ['That hit the spot.', 'Better.', 'You needed that.'][Math.random() * 3 | 0]); if (!k.drink) setTimeout(() => d.parent && game.remove(d), 60); }
+}
 function buy(d) { // true if you may pick it up
-  if (!d.sale) return true; const n = d.hank || d.position.x > 20 ? game.people.find((q) => q.id === 'hank') : nico(); const cost = d.kind.price || PRICE; if (n.state === 'home') { if (P.cash < cost) { n.say('skint', 2); toast(`The ${d.kind.name} is $${cost}. You have $${P.cash}.`); return false; } game.pay(-cost); n.say(d.kind.weapon && n.cfg.dealer ? 'arms' : 'sold', 2); toast(`One ${d.kind.name}. You have $${P.cash} left.`); } d.sale = false; game.net.ev({ k: 'sold', n: d.nid }); return true;
+  if (!d.sale) return true; const n = seller(d); const cost = d.kind.price || PRICE; if (n.state === 'home') { if (P.cash < cost) { n.say('skint', 2); toast(`The ${d.kind.name} is $${cost}. You have $${P.cash}.`); return false; } game.pay(-cost); n.say(d.kind.weapon && n.cfg.dealer ? 'arms' : 'sold', 2); toast(`One ${d.kind.name}. You have $${P.cash} left.`); } d.sale = false; game.net.ev({ k: 'sold', n: d.nid }); return true;
 }
 // how strongly something is working right now, 0..1: comes up over 4 s, fades over the last 8
 const high = (k) => clamp((GOODS[k].secs - P.hi[k]) / 4) * clamp(P.hi[k] / 8);
@@ -173,7 +184,7 @@ function trigger(h) { // desktop aims with the eyes, the headset aims with the b
 }
 const flash = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffb45a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); flash.visible = false; scene.add(flash); let flashT = 0;
 // drinks around the flat, and a bed to sleep it off in
-const beers = [['lager', 3.9, .405, 15.82], ['lager', -.62, .925, 12.9], ['stout', -.58, .925, 14.6], ['rye', -.75, .505, 11.45]].map(([kind, x, y, z]) => ({ p: new V3(x, y, z), d: null, empty: 99, tick(dt) { if (this.d && this.d.parent && !this.d.held && this.d.level > .05 && this.d.position.distanceTo(this.p) < .6) { this.empty = 0; return; } this.empty += dt; if (this.empty > 60 && (this.empty > 98 || Math.hypot(game.head.x - x, game.head.z - z) > 6)) { this.d = game.spawn(kind, this.p); this.empty = 0; } } }));
+const beers = [['lager', 3.9, .405, 15.82], ['lager', -.62, .925, 12.9], ['stout', -.58, .925, 14.6], ['rye', -.75, .505, 11.45]].map(([kind, x, y, z]) => ({ kind, pos: new V3(x, y, z), d: null, empty: 99, tick(dt) { if (this.d && this.d.parent && !this.d.held && this.d.level > .05 && this.d.position.distanceTo(this.pos) < .6) { this.empty = 0; return; } this.empty += dt; if (this.empty > 60 && (this.empty > 98 || Math.hypot(game.head.x - x, game.head.z - z) > 6)) { this.d = game.spawn(kind, this.pos); this.empty = 0; } } }));
 function sleep() { if (game.out || P.nap) return; if (game.fighting || game.wanted) { toast(game.wanted ? 'Not while the police are after you.' : 'Not in the middle of a fight.'); return; } P.nap = true; const t0 = performance.now(), f = () => { const k = (performance.now() - t0) / 1300; P.lid = Math.max(P.lid, Math.min(1, k)); if (k < 1.5) { setTimeout(f, 16); return; } P.hp = 100; P.drunk = P.stomach = P.crash = 0; for (const q in P.hi) P.hi[q] = 0; P.nap = false; P.wake = 1; toast('You slept it off.'); }; f(); }
 function hire(n) { if (n.state !== 'home') return; if (P.cash < HIRE) { n.say('skint', 2); toast(`Roxy's night is $${HIRE}. You have $${P.cash}.`); return; } game.pay(-HIRE); n.hire(); toast(`Roxy is with you for a while. You have $${P.cash} left.`); }
 const HIRE = 40;
@@ -191,7 +202,7 @@ function useKey() {
   if (game.out || cheerT < 1.4) return; const f = findFocus();
   if (f && f.b) { pressButton(f.b); return; }
   if (f && f.d) { grab(D.R, f.d); return; }
-  if (f && f.n) { if (f.n.cfg.hire && f.n.state === 'home') { hire(f.n); return; } if (D.R.item && D.R.item.level > .05 && !D.R.item.kind.goods && !f.n.cfg.bar) { cheerT = 0; cheerN = f.n; } else f.n.talkTo(); return; }
+  if (f && f.n) { if (f.n.cfg.hire && f.n.state === 'home') { hire(f.n); return; } if (D.R.item && D.R.item.level > .05 && !D.R.item.kind.goods && !D.R.item.kind.food && !f.n.cfg.bar) { cheerT = 0; cheerN = f.n; } else f.n.talkTo(); return; }
   if (D.R.item) { // put it down on whatever is in front of you
     const o = game.head, r = lookDir(new V3()), h = D.R; let y = 0, k = 1.1;
     for (const c of W.near(o)) { const s = (c.b.y - o.y) / r.y; if (r.y < 0 && s > .2 && s < 1.7) { const x = o.x + r.x * s, z = o.z + r.z * s; if (x > c.a.x + .03 && x < c.b.x - .03 && z > c.a.z + .03 && z < c.b.z - .03 && c.b.y > y) { y = c.b.y; k = s; } } }
@@ -210,13 +221,13 @@ function strike(h, tip, dir, speed, dt) {
     }
     const ko = n.state === 'ko', H = ko ? n.rag.I.head.x : n.headPos(new V3()), C = ko ? n.rag.I.neck.x : n.chest(new V3()), dh = H.distanceTo(tip), dc = C.distanceTo(tip); if (dh > .2 && dc > .27) continue;
     lastHit[n.id + h.side] = clock; const zone = dh <= .2 ? 'head' : 'body', it = h.item; let pw = clamp(speed * 5.2, 6, 26) * (zone === 'head' ? 1.25 : .8);
-    pw *= 1 + .5 * high('static'); const glass = !!it && !it.kind.goods; if (!it && zone === 'head') game.gore.soak(h.side, .3); if (it && !it.kind.goods) { pw = zone === 'head' ? 44 : 24; if (zone === 'head' || it.kind.bottle) game.breakProp(it, dir); }
+    pw *= 1 + .5 * high('static'); const glass = !!it && !it.kind.goods && !it.kind.food; if (!it && zone === 'head') game.gore.soak(h.side, .3); if (glass) { pw = zone === 'head' ? 44 : 24; if (zone === 'head' || it.kind.bottle) game.breakProp(it, dir); }
     n.hit(dir.clone().setY(dir.y * .4).normalize(), pw, zone, tip.clone(), glass); A.play(A.PUNCH, tip, 1, zone === 'head' ? 1.05 : .85); buzz(h.side, 1, 90); game.shake(.12); stats.punches++; return true;
   }
   return false;
 }
 function drinkFrom(h, dt) { // rim near the mouth and tilted past the liquid line
-  const d = h.item; if (d && d.kind.goods) { if (d.level > .02 && (renderer.xr.isPresenting || mouthK > .93) && d.lip(new V3()).distanceTo(mouth(new V3())) < .12) swallow(h); return; } if (!d || !d.flow) return; const m = mouth(new V3()), l = d.lip(new V3());
+  const d = h.item; if (d && d.kind.food) { if (d.level > .02 && performance.now() - (h.chew || 0) > 750 && (renderer.xr.isPresenting || mouthK > .93) && Math.min(d.lip(new V3()).distanceTo(mouth(new V3())), d.world().distanceTo(mouth(new V3()))) < .14) bite(h); return; } if (d && d.kind.goods) { if (d.level > .02 && (renderer.xr.isPresenting || mouthK > .93) && d.lip(new V3()).distanceTo(mouth(new V3())) < .12) swallow(h); return; } if (!d || !d.flow) return; const m = mouth(new V3()), l = d.lip(new V3());
   if (l.distanceTo(m) < .14) {
     P.stomach += d.flow * d.kind.abv; stats.drinks += d.flow; gulpT -= dt; if (gulpT < 0) { gulpT = .42; A.play(A.GULP, null, .8); buzz(h.side, .3, 50); }
     if (d.level < .02) { if (d.kind.short) A.play('burp', null, .25, 1.3); else if (Math.random() < .6) setTimeout(() => A.play('burp', null, .55), 500); toast(['Empty.', 'Down in one.', 'That went quickly.', 'Another?'][Math.random() * 4 | 0]); }
@@ -236,7 +247,7 @@ function desktopHands(dt) {
       const g = h.item.kind.gun, k = h.kick, l = h.item.loading ? Math.sin(clamp(h.item.loading / h.item.kind.load) * Math.PI) : 0; h.r = 0; curl = .95;
       if (g) { p = new V3(.15 + bx * .5, -.17 - by * .5 - .10 * l + .03 * k, -.47 + .09 * k); q = gripQ(new V3(-.045, .02 + .55 * k - .9 * l, -1), new V3(.25 * l, 1, .02 + .5 * k)); } else { p = new V3(.27 + bx, -.27 - by, -.44); q = gripQ(new V3(-.45, .1, -1), new V3(.12, 1, -.25)); }
     } else if (h.item) {
-      const off = h.item.kind.short ? .02 : 0; p = new V3(.23 + bx, -.235 - by + off, -.46); q = gripQ(new V3(-.35, .1, -1), new V3(.05, 1, .12)); curl = h.item.kind.goods ? .92 : h.item.kind.bottle ? .82 : h.item.kind.short ? .72 : .66;
+      const off = h.item.kind.short ? .02 : 0; p = new V3(.23 + bx, -.235 - by + off, -.46); q = gripQ(new V3(-.35, .1, -1), new V3(.05, 1, .12)); curl = h.item.kind.grip || (h.item.kind.goods ? .92 : h.item.kind.bottle ? .82 : h.item.kind.short ? .72 : .66);
       if (cheerT < 1.4 && s === 'R' && cheerN) { const k = Math.sin(clamp(cheerT / 1.1) * Math.PI), t = cheerN.glass && cheerN.glass.visible ? cheerN.glass.getWorldPosition(new V3()).add(new V3(0, .08, 0)) : cheerN.chest(new V3()); t.sub(cp).applyQuaternion(cq.clone().invert()); if (t.length() > .62) t.setLength(.62); t.y -= .02; p.lerp(t, clamp(k * 1.05)); if (cheerT > .5 && !h.clinked) { h.clinked = true; A.play(A.CLINK, h.pos, .9); cheerN.cheers(); } } else h.clinked = false;
       // bring the rim to the lips, then tip it
       if (mouthK > .001) { const tl = D.R.tilt, up = new V3(0, Math.cos(tl), Math.sin(tl)), rim = new V3(0, -.080, -.098), k = h.item.kind, back = up.clone().multiplyScalar(-(k.bottle ? k.h - .09 : k.h * .5)).add(new V3(0, 0, -k.r).applyAxisAngle(new V3(1, 0, 0), tl)); const mp = rim.add(back); p.lerp(mp, mouthK); q.slerp(gripQ(new V3(-1, .05, -.45), up), mouthK); }
@@ -270,7 +281,7 @@ function vrInput(dt) {
     const h = D[s], src = xr[s], g = xr['g' + s]; h.show(!!src && !game.out); if (!src || !g) continue; g.updateWorldMatrix(true, false); const wp = g.getWorldPosition(new V3()), wq = g.getWorldQuaternion(new Q4()), d = P.drunk;
     // drunk hands arrive late and never quite where you sent them
     wp.x += Math.sin(T * 1.3 + (s === 'L' ? 2 : 0)) * .022 * d * d; wp.y += Math.cos(T * 1.1) * .016 * d * d; const k = d < .3 ? 1 : 1 - Math.exp(-lerp(60, 9, clamp((d - .3) / .8)) * dt), old = h.pos.clone(); h.pos.lerp(wp, k); h.quat.slerp(wq, k); const nv = h.pos.clone().sub(old).divideScalar(Math.max(dt, .004)); h.vel.lerp(nv, .5);
-    const b = src.gamepad.buttons, sq = Math.max(b[1] ? b[1].value : 0, 0), tr = b[0] ? b[0].value : 0, gr = Math.max(sq, tr); h.cur = damp(h.cur, h.item ? (h.item.kind.weapon ? .95 : h.item.kind.goods ? .92 : h.item.kind.bottle ? .82 : .67) : .18 + .82 * gr, 18, dt);
+    const b = src.gamepad.buttons, sq = Math.max(b[1] ? b[1].value : 0, 0), tr = b[0] ? b[0].value : 0, gr = Math.max(sq, tr); h.cur = damp(h.cur, h.item ? (h.item.kind.weapon ? .95 : h.item.kind.grip ? h.item.kind.grip : h.item.kind.goods ? .92 : h.item.kind.bottle ? .82 : .67) : .18 + .82 * gr, 18, dt);
     poke(h, s, b, tr); if (gr > .55 && !h.was && !(h.aimAt && sq < .5)) { h.was = true; let best = null, bd = .16; for (const it of game.props) { const dd = it.kind.weapon ? it.near(h.pos) : it.world().clone().add(new V3(0, it.kind.h * .5, 0)).distanceTo(h.pos); if (dd < bd && !(it.held && it.held !== D.L && it.held !== D.R)) { bd = dd; best = it; } } if (best) grab(h, best); else for (const n of game.people) if (n.cfg.hire && n.state === 'home' && n.chest(new V3()).distanceTo(h.pos) < .38) hire(n); }
     if (h.item && h.item.kind.gun) { if (tr > .6 && (!h.trig || h.item.kind.auto)) { if (!(h.trig && !h.item.ammo)) trigger(h); h.trig = true; } if (tr < .3) h.trig = false; }
     if ((h.item && h.item.kind.gun ? sq : gr) < .3 && h.was) { h.was = false; if (h.item) { const vv = h.vel.clone().multiplyScalar(h.vel.length() > 1.4 ? 1.35 : 1); drop(h, vv, new V3().crossVectors(UP, vv).multiplyScalar(1.4)); } }
@@ -278,7 +289,7 @@ function vrInput(dt) {
     if (h.item && h.item.kind.gun && xr['r' + s]) { h.item.quaternion.copy(h.quat).invert().multiply(xr['r' + s].getWorldQuaternion(new Q4())); h.item.updateMatrixWorld(true); } // the barrel follows the controller's own aim, whatever the headset
     const sp = h.vel.length(); if (sp > 1.7 && h.item && h.item.kind.weapon) { const dir = h.vel.clone().normalize(), a = h.item.end('a'), b = h.item.end('b'); if (!h.whoosh && sp > 2.2) { h.whoosh = true; A.play('whoosh', h.pos, .45); } for (const f of [1, .8, .6, .4]) if (strike(h, a.clone().lerp(b, f), dir, sp * 1.4, dt)) break; } else if (sp > 1.7) { const dir = h.vel.clone().normalize(), tip = h.item ? h.item.world().clone().addScaledVector(new V3(0, 0, -1).applyQuaternion(h.quat), h.item.kind.h * .5) : h.pos.clone().addScaledVector(new V3(0, -1, 0).applyQuaternion(h.quat), .03); if (!h.whoosh && sp > 2.6) { h.whoosh = true; A.play('whoosh', h.pos, .35); } strike(h, tip, dir, sp, dt); } else if (sp < 1) h.whoosh = false;
     // a gentle bump of glasses is a toast
-    if (h.item && h.item.level > .04 && !h.item.kind.goods) for (const n of game.all()) { const o = n.glass; if (!o || !o.visible || n.cheerT > 0) continue; const a = h.item.world().clone().addScaledVector(UP, .07), c = o.getWorldPosition(new V3()).addScaledVector(UP, .07); if (a.distanceTo(c) < .125) { A.play(A.CLINK, a, 1); buzz(s, .6, 60); n.cheers(); } else if (n.state === 'fight' && a.distanceTo(n.chest(new V3())) < .42 && sp < .6 && (n.offer = (n.offer || 0) + dt) > 1.2) { n.offer = 0; n.cheers(); } }
+    if (h.item && h.item.level > .04 && !h.item.kind.goods && !h.item.kind.food) for (const n of game.all()) { const o = n.glass; if (!o || !o.visible || n.cheerT > 0) continue; const a = h.item.world().clone().addScaledVector(UP, .07), c = o.getWorldPosition(new V3()).addScaledVector(UP, .07); if (a.distanceTo(c) < .125) { A.play(A.CLINK, a, 1); buzz(s, .6, 60); n.cheers(); } else if (n.state === 'fight' && a.distanceTo(n.chest(new V3())) < .42 && sp < .6 && (n.offer = (n.offer || 0) + dt) > 1.2) { n.offer = 0; n.cheers(); } }
   }
 }
 const headYaw = () => { const f = lookDir(new V3()); return Math.atan2(-f.x, -f.z); };
@@ -294,7 +305,7 @@ async function enterVR() {
 // ---------------------------------------------------------------- getting drunk
 let hicT = 12, heartT = 0;
 function body(dt, t) {
-  const take = Math.min(P.stomach, dt * (.010 + P.stomach * .085)); P.stomach -= take; P.drunk = Math.max(0, P.drunk + take - dt * .0011); P.hurtT += dt; if (P.hurtT > 7) P.hp = Math.min(100, P.hp + dt * 4); P.hurt = damp(P.hurt, clamp((45 - P.hp) / 60), 3, dt); P.shake = damp(P.shake, 0, 6, dt);
+  const take = Math.min(P.stomach, dt * (.010 + P.stomach * .085)); P.stomach -= take; P.drunk = Math.max(0, P.drunk + take - dt * .0011); P.hurtT += dt; P.zip = Math.max(0, (P.zip || 0) - dt); if (P.hurtT > 7) P.hp = Math.min(100, P.hp + dt * 4); P.hurt = damp(P.hurt, clamp((45 - P.hp) / 60), 3, dt); P.shake = damp(P.shake, 0, 6, dt);
   for (const k in P.hi) if (P.hi[k] > 0 && (P.hi[k] -= dt) <= 0) { P.hi[k] = 0; if (k === 'static') { P.crash = 12; toast('The Static wears off. You feel eighty.'); } else toast(`The ${k === 'moss' ? 'Moss' : 'Velvet'} wears off.`); }
   P.crash = Math.max(0, P.crash - dt); const hv = high('velvet'), hs = high('static'), hm = high('moss'); A.setDrag(hm);
   if (hs > .3 && P.hp >= 40) { heartT -= dt; if (heartT < 0) { heartT = .5; A.play('heart', null, .45, 1.25); } }
@@ -321,7 +332,7 @@ function passOut(why, npc) {
 // ---------------------------------------------------------------- frame
 function move(dt, t) {
   const vr = renderer.xr.isPresenting; let x = joy.x, z = joy.y; if (!vr) { x += (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); z += (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0); }
-  const L = Math.hypot(x, z); if (L > 1) { x /= L; z /= L; } if (game.out) x = z = 0; const d = P.drunk, yaw = vr ? headYaw() : P.yaw, st = d * d * .7 * Math.sin(t * .83) * (L > .1 ? 1 : .0), a = yaw + st, run = vr ? dash : keys.ShiftLeft || (touch && L > 1.25), sp = (run ? (W.inCity(game.head) ? 4.4 : 2.7) : W.inCity(game.head) ? 1.9 : 1.55) * (1 - .3 * clamp(d - .4)) * (1 + .4 * high('static')) * (P.crash > 0 ? .65 : 1);
+  const L = Math.hypot(x, z); if (L > 1) { x /= L; z /= L; } if (game.out) x = z = 0; const d = P.drunk, yaw = vr ? headYaw() : P.yaw, st = d * d * .7 * Math.sin(t * .83) * (L > .1 ? 1 : .0), a = yaw + st, run = vr ? dash : keys.ShiftLeft || (touch && L > 1.25), sp = (run ? (W.inCity(game.head) ? 4.4 : 2.7) : W.inCity(game.head) ? 1.9 : 1.55) * (1 - .3 * clamp(d - .4)) * (1 + .4 * high('static')) * (P.zip > 0 ? 1.25 : 1) * (P.crash > 0 ? .65 : 1);
   const vx = (x * Math.cos(a) + z * Math.sin(a)) * sp, vz = (-x * Math.sin(a) + z * Math.cos(a)) * sp; P.vel.x = damp(P.vel.x, vx, lerp(12, 3.2, clamp(d)), dt); P.vel.z = damp(P.vel.z, vz, lerp(12, 3.2, clamp(d)), dt);
   const here = vr ? new V3(game.head.x, 0, game.head.z) : P.pos, to = here.clone(); to.x += P.vel.x * dt; to.z += P.vel.z * dt; const free = to.clone();
   for (const n of game.all()) if (n.state !== 'ko') { const ex = to.x - n.pos.x, ez = to.z - n.pos.z, e = Math.hypot(ex, ez); if (e < .42 && e > .001) { to.x = n.pos.x + ex / e * .42; to.z = n.pos.z + ez / e * .42; } }
@@ -344,7 +355,7 @@ function step(dt, t) {
   if (!running && !vr) { demoT += dt; camera.position.set(0, 0, 0); rig.position.set(1.1 + Math.sin(demoT * .07) * .35, 1.55, .55); camera.rotation.set(-.06, .52 + Math.sin(demoT * .09) * .10, 0, 'YXZ'); } else { move(dt, t); look(dt, t); }
   rig.updateMatrixWorld(true); camera.updateMatrixWorld(true); game.head.setFromMatrixPosition(camera.matrixWorld); lookDir(game.look); game.fighting = game.people.filter((n) => n.state === 'fight' && !n.foe).length; if (flashT > 0 && (flashT -= dt) <= 0) flash.visible = false;
   if (running || vr) { body(dt, t); if (vr) vrInput(dt); else desktopHands(dt); }
-  if (W.tickStreet(dt, game) && running) A.play('door', new V3(-.05, 1.2, 4.6), .5); runCity(dt, t); const net = game.net, raw = dt; if (!net.guest) { for (const s of stock) s.tick(dt); for (const s of rack) s.tick(dt); if (city.open) { for (const s of shelf) s.tick(dt); for (const s of beers) s.tick(dt); tickCops(dt); game.wanted = stars(net.id || 0); } dt *= 1 - .45 * Math.max(high('moss'), ...net.avatars().map((a) => (a.net ? a.net.w : 0))); } // Moss slows everyone but you
+  if (W.tickStreet(dt, game) && running) A.play('door', new V3(-.05, 1.2, 4.6), .5); runCity(dt, t); const net = game.net, raw = dt; if (!net.guest) { for (const s of stock) s.tick(dt); for (const s of rack) s.tick(dt); if (city.open) { for (const s of shelf) s.tick(dt); for (const s of beers) s.tick(dt); for (const s of grocery) s.tick(dt); tickCops(dt); game.wanted = stars(net.id || 0); } dt *= 1 - .45 * Math.max(high('moss'), ...net.avatars().map((a) => (a.net ? a.net.w : 0))); } // Moss slows everyone but you
   for (const n of game.people) n.update(dt); for (const a of net.avatars()) a.update(raw); for (const n of game.people) if (n.glass && n.glass.visible) n.glass.tick(dt);
   if (!net.guest) for (const s of slots) s.tick(dt); for (const d of [...game.props]) {
     if (net.on && d.own !== net.id) { d.noSpill = true; if (d.to && !d.held) { const k = 1 - Math.exp(-18 * raw); d.position.lerp(d.to.p, k); d.quaternion.slerp(d.to.q, k); d.updateMatrixWorld(true); } d.tick(raw); continue; } if (net.on) d.noSpill = false;
@@ -358,17 +369,18 @@ function step(dt, t) {
 let hintT = 0;
 function hintText(f, h, vr) { // what the thing in front of you does, worded for how you are playing
   const key = vr ? 'A' : touch ? 'Use' : 'E', grab = vr ? 'Grip' : key; if (f && f.b) return `${vr ? 'Press it, or trigger' : key}: ${f.b.label()}${f.b.act === sleep ? '' : ` (you have $${P.cash})`}`;
-  if (f && f.d) { if (!f.d.sale) return vr ? '' : `${key}: pick up the ${f.d.kind.name}`; const n = f.d.position.x > 20 ? game.people.find((q) => q.id === 'hank') : nico(); return n && n.state === 'home' ? `${grab}: buy the ${f.d.kind.name}, $${f.d.kind.price || PRICE} (you have $${P.cash})` : `${grab}: help yourself to the ${f.d.kind.name}`; }
-  if (f && f.n) { const n = f.n; if (n.cfg.hire && n.state === 'home') return `${key}: hire Roxy for the night, $${HIRE} (you have $${P.cash})`; if (n.state === 'fight') return h && h.level > .05 && !h.kind.goods ? (vr ? `Hold your glass out to ${n.cfg.name} for a truce` : `${key}: offer ${n.cfg.name} a truce`) : `${n.cfg.name} wants a fight`; if (n.cfg.cop && n.chase) return `${n.cfg.name} is after you`; if (n.cfg.player) return ''; if (h && h.level > .05 && !h.kind.goods && !n.cfg.bar && !n.cfg.dry) return vr ? `Tap glasses with ${n.cfg.name}` : `${key}: toast with ${n.cfg.name}`; return `${key}: talk to ${n.cfg.name}`; }
+  if (f && f.d) { if (!f.d.sale) return vr ? '' : `${key}: pick up the ${f.d.kind.name}`; const n = seller(f.d); return n && n.state === 'home' ? `${grab}: buy the ${f.d.kind.name}, $${f.d.kind.price || PRICE} (you have $${P.cash})` : `${grab}: help yourself to the ${f.d.kind.name}`; }
+  if (f && f.n) { const n = f.n; if (n.cfg.hire && n.state === 'home') return `${key}: hire Roxy for the night, $${HIRE} (you have $${P.cash})`; if (n.state === 'fight') return h && h.level > .05 && !h.kind.goods && !h.kind.food ? (vr ? `Hold your glass out to ${n.cfg.name} for a truce` : `${key}: offer ${n.cfg.name} a truce`) : `${n.cfg.name} wants a fight`; if (n.cfg.cop && n.chase) return `${n.cfg.name} is after you`; if (n.cfg.player) return ''; if (h && h.level > .05 && !h.kind.goods && !h.kind.food && !n.cfg.bar && !n.cfg.dry) return vr ? `Tap glasses with ${n.cfg.name}` : `${key}: toast with ${n.cfg.name}`; return `${key}: talk to ${n.cfg.name}`; }
   if (!h || vr) return ''; if (h.kind.boom) return touch ? 'Hit throws it' : 'Click throws it. Then run.'; if (h.kind.weapon) return h.kind.gun ? (h.loading ? 'Reloading' : `${h.ammo} / ${h.kind.mag}. ` + (touch ? 'Hit fires' : `${h.kind.auto ? 'Hold click to fire' : 'Click fires'}, R reloads, F throws`)) : touch ? 'Hit swings it' : 'Click swings it, F throws it';
+  if (h.kind.food && h.level > .02) return (touch ? 'Hold Hit to ' : 'Hold left click to ') + (h.kind.drink ? 'drink' : 'eat') + (touch ? '' : ', F to throw');
   return h.level > .02 ? h.kind.goods ? (touch ? 'Hold Hit to take it' : 'Hold left click to take it, F to throw') : (touch ? 'Hold Hit to drink' : 'Hold left click to drink, F to throw') : 'Empty. Click to swing it, F to throw it';
 }
 // ---------------------------------------------------------------- the city: lights that follow you, sirens, being run over
-const HALL = [[35.4, 3.0, 3.2, 0xffb070, 16, 11], [33.6, 2.1, 8.5, 0xffb070, 5, 5], [40.4, 2.1, 8.3, 0xffb070, 5, 5], [32, 2.6, -3, 0xff6048, 5, 6], [38.6, 1.95, 14.2, 0xffb070, 5, 5], [27, 2.5, 6.5, 0xffb070, 7, 7], [42.6, 3.8, 1.2, 0xffe0c0, 9, 8]], STORE = [[26.8, 2.9, 48.5, 0xe0ecff, 9, 8], [29.2, 2.9, 51.5, 0xe0ecff, 9, 8], [31.8, 2.9, 50, 0xe0ecff, 9, 8]], ROOMS = [[4, 2.1, 12.5, 0xffc890, 3.6, 7], [.7, 2.1, 14.5, 0xffc890, 3.6, 7], [4.4, 1, 16.4, 0x5a90ff, 3, 4], [-.6, 1.1, 11.3, 0xffc890, 2, 3]];
+const HALL = [[35.4, 3.0, 3.2, 0xffb070, 16, 11], [33.6, 2.1, 8.5, 0xffb070, 5, 5], [40.4, 2.1, 8.3, 0xffb070, 5, 5], [32, 2.6, -3, 0xff6048, 5, 6], [38.6, 1.95, 14.2, 0xffb070, 5, 5], [27, 2.5, 6.5, 0xffb070, 7, 7], [42.6, 3.8, 1.2, 0xffe0c0, 9, 8]], STORE = [[26.8, 2.9, 48.5, 0xe0ecff, 9, 8], [29.2, 2.9, 51.5, 0xe0ecff, 9, 8], [31.8, 2.9, 50, 0xe0ecff, 9, 8]], NIGHT = [[5.6, 2.8, -9, 0xe4fff0, 6, 8], [1.5, 2.8, -11.7, 0xe4fff0, 6, 8], [4.6, 2.8, -7.2, 0xe4fff0, 5, 6], [-1.8, 2.8, -9, 0xe4fff0, 5, 7]], ROOMS = [[4, 2.1, 12.5, 0xffc890, 3.6, 7], [.7, 2.1, 14.5, 0xffc890, 3.6, 7], [4.4, 1, 16.4, 0x5a90ff, 3, 4], [-.6, 1.1, 11.3, 0xffc890, 2, 3]];
 let cityK = 0, sirenT = 0, runOver = 0, place = 'bar';
 function runCity(dt, t) {
-  const h = game.head, inC = W.inCity(h), hall = inC ? (inBox(h, CASINO) ? 1 : inBox(h, SHOP) ? .4 : inBox(h, FLAT) ? .3 : 0) : 0; cityK = damp(cityK, inC ? 1 : W.outside(h) ? clamp((h.x - 1) / 9) * .8 : 0, 2.5, dt); A.setOutside(W.street.k, cityK, hall); tickCity(dt, t, game, renderer); if (!city.open) return; if (inC) tickCasino(dt);
-  const now = !inC ? 'bar' : hall === 1 ? 'hall' : hall === .4 ? 'store' : hall ? 'flat' : 'street', key = world.key; if (now !== place) { place = now; if (hands) hands.env(envAt(h)); if (now === 'bar') { W.lights.forEach((l) => { const u = l.userData; l.position.copy(u.p); l.color.copy(u.c); l.intensity = u.i; l.distance = u.d; }); key.position.set(.2, 3.1, -.7); key.target.position.set(0, 0, .5); key.intensity = 26; key.color.set(0xffb27a); W.shadowPlane.position.set(0, .004, 0); } if (now === 'hall' || now === 'store' || now === 'flat') W.lights.forEach((l, i) => { const q = (now === 'hall' ? HALL : now === 'flat' ? ROOMS : STORE)[i]; if (!q) { l.intensity = 0; return; } l.position.set(q[0], q[1], q[2]); l.color.set(q[3]); l.intensity = q[4]; l.distance = q[5]; }); }
+  const h = game.head, inC = W.inCity(h), hall = inC ? (inBox(h, CASINO) ? 1 : inBox(h, SHOP) ? .4 : inBox(h, FLAT) ? .3 : inBox(h, MART) ? .35 : 0) : 0; cityK = damp(cityK, inC ? 1 : W.outside(h) ? clamp((h.x - 1) / 9) * .8 : 0, 2.5, dt); A.setOutside(W.street.k, cityK, hall); tickCity(dt, t, game, renderer); if (!city.open) return; if (inC) tickCasino(dt);
+  const now = !inC ? 'bar' : hall === 1 ? 'hall' : hall === .4 ? 'store' : hall === .35 ? 'mart' : hall ? 'flat' : 'street', key = world.key; if (now !== place) { place = now; if (hands) hands.env(envAt(h)); if (now === 'bar') { W.lights.forEach((l) => { const u = l.userData; l.position.copy(u.p); l.color.copy(u.c); l.intensity = u.i; l.distance = u.d; }); key.position.set(.2, 3.1, -.7); key.target.position.set(0, 0, .5); key.intensity = 26; key.color.set(0xffb27a); W.shadowPlane.position.set(0, .004, 0); } if (now === 'hall' || now === 'store' || now === 'flat' || now === 'mart') W.lights.forEach((l, i) => { const q = (now === 'hall' ? HALL : now === 'flat' ? ROOMS : now === 'mart' ? NIGHT : STORE)[i]; if (!q) { l.intensity = 0; return; } l.position.set(q[0], q[1], q[2]); l.color.set(q[3]); l.intensity = q[4]; l.distance = q[5]; }); }
   if (now === 'street') { const c = cruisers().find((q) => q.on && q.siren && Math.hypot(q.x - h.x, q.z - h.z) < 30), L = city.lamps.map((p) => [(p.x - h.x) ** 2 + (p.z - h.z) ** 2, p]).sort((a, b) => a[0] - b[0]); W.lights.forEach((l, i) => { if (i === 6 && c) { l.position.set(c.x, 1.9, c.z); l.color.set(Math.sin(t * 11) > 0 ? 0x2040ff : 0xff1808); l.intensity = 14; l.distance = 13; return; } const p = L[i]; l.position.copy(p[1]); l.color.set(0xffa860); l.intensity = 20; l.distance = 13; }); }
   if (now !== 'bar') { const st = now === 'street', y = st ? 5.3 : now === 'hall' ? 4.2 : 2.7; key.position.set(h.x + 1.1, y, h.z + .9); key.target.position.set(h.x + .2 * game.look.x, 0, h.z + .2 * game.look.z); key.intensity = st ? 26 : now === 'hall' ? 42 : 24; key.color.set(st ? 0xffb27a : now === 'hall' ? 0xffc890 : 0xe6f0ff); W.shadowPlane.position.set(h.x, .012, h.z); }
   sirenT -= dt; const s = cruisers().find((q) => q.on && q.siren); if (s && sirenT < 0) { sirenT = 3.7; A.play('siren', new V3(s.x, 1.2, s.z), 3.2); }

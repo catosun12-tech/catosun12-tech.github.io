@@ -1,7 +1,7 @@
 CAST={
 'ray':('am_michael',1.0),'dale':('am_onyx',.95),'vince':('am_fenrir',1.05),'marcus':('am_eric',1.0),
 'walt':('bm_lewis',.92),'renee':('af_bella',1.0),'jess':('af_sarah',1.05),'gary':('am_puck',1.05),'nico':('am_liam',1.04),'roxy':('af_nova',1.0),
-'hank':('bm_george',.95),'vic':('am_adam',1.0),'cop':('am_echo',1.05),'copf':('af_kore',1.05),'kyle':('am_puck',.98),'manx':('am_eric',1.08),'womx':('af_sky',1.05)}
+'hank':('bm_george',.95),'vic':('am_adam',1.0),'cop':('am_echo',1.05),'copf':('af_kore',1.05),'gus':('bm_daniel',1.0),'kyle':('am_puck',.98),'manx':('am_eric',1.08),'womx':('af_sky',1.05)}
 L={
 'ray':{
  'greet':["Evening. What are you having?","Welcome to the Last Round. Grab a glass, they're on the bar."],
@@ -147,4 +147,13 @@ L={
  'win':["Good night, loser. I'm taking your wallet."],
  'peace':["Fine. Fine! You're still doing the dishes."],
  'watch':["Not on my couch!"]},
+'gus':{
+ 'greet':["Evening. Welcome to the Night Owl. We never close.","Mind the floor, I just mopped."],
+ 'chat':["You look like you need a coffee. Or a week of sleep.","If you've been next door, eat something. Please.","The sandwiches were fresh this morning. This morning somewhere.","Energy drinks are flying off the shelf. I blame the casino."],
+ 'sold':["There you go. Need a bag?","Thank you. Have a good night.","Good choice. That one's in date."],
+ 'skint':["You're a bit short there, friend.","I can't do credit. I tried it once."],
+ 'cheers':["Not at the till, please."],
+ 'mad':["Hey! I get paid eleven dollars an hour for this!","Right, that's it! You're barred!"],
+ 'taunt':["I stack shelves all night! I'm stronger than I look!","Get out of my shop!"],
+ 'hurt':["Ow!","Agh!","Oof!"],'win':["Clean-up on aisle one."],'peace':["Fine. But you're still paying for that."],'watch':["Take it outside! Not in the chips!"]},
 }

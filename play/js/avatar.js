@@ -17,7 +17,7 @@ export class Avatar extends NPC {
     this.D = {}; for (const s of ['L', 'R']) { const holder = new THREE.Group(); game.scene.add(holder); this.D[s] = { side: s, remote: true, item: null, holder, pos: new V3(0, 1, 1), quat: new Q4(), w: 0, curl: 0 }; }
   }
   get look() { return this.look_; } set look(v) { /* the base class keeps a gaze weight under this name */ }
-  get glass() { const d = this.D && (this.D.R.item || this.D.L.item); return d && !d.kind.weapon && !d.kind.goods ? d : null; } set glass(v) { /* held things come from the network */ }
+  get glass() { const d = this.D && (this.D.R.item || this.D.L.item); return d && !d.kind.weapon && !d.kind.goods && !d.kind.food ? d : null; } set glass(v) { /* held things come from the network */ }
   // what I do to them happens on their machine
   hit(dir, power, zone, at, glass, wp) { const G = this.game; if (this.exploded || this.state === 'ko') return; G.gore.hit(this, dir, power, zone, at, glass); this.jolt(dir, power, zone); G.net.ev({ k: 'ph', to: this.pid, by: G.net.id, d: dir.toArray(), w: power, z: zone, a: at.toArray(), g: !!glass, wp }); if (G.net.host) return; }
   talkTo() { /* they can speak for themselves */ }

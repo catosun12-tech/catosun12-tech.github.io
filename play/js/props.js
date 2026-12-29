@@ -19,6 +19,17 @@ Object.assign(KINDS, {
   static: { name: 'Static', goods: true, short: true, h: .066, r: .016, abv: 0, full: 1, foam: 0, col: 0x35c8ff, geo: () => new THREE.CapsuleGeometry(.0036, .008, 4, 10) },
   moss: { name: 'Moss', goods: true, short: true, h: .066, r: .016, abv: 0, full: 1, foam: 0, col: 0x4fae2a, geo: () => new THREE.BoxGeometry(.0105, .0095, .0105, 2, 2, 2) },
 });
+// Gus's stock. Bites: how many it takes. hp heals, sober takes that much off how drunk you are, zip is seconds of running faster
+export const FOOD = {
+  apple: { name: 'apple', price: 2, bites: 3, h: .074, r: .037, hp: 15, grip: .8 },
+  crisps: { name: 'bag of chips', price: 3, bites: 4, h: .19, r: .05, hp: 12, line: .5, grip: .6 },
+  sandwich: { name: 'sandwich', price: 6, bites: 4, h: .10, r: .05, hp: 40, line: .3, grip: .62 },
+  water: { name: 'bottle of water', price: 2, bites: 4, h: .20, r: .031, drink: true, sober: .18, hp: 4, grip: .75 },
+  coffee: { name: 'coffee', price: 4, bites: 3, h: .118, r: .040, drink: true, sober: .35, grip: .68 },
+  energy: { name: 'energy drink', price: 5, bites: 3, h: .135, r: .029, drink: true, zip: 45, grip: .78 },
+};
+for (const k in FOOD) KINDS[k] = Object.assign(FOOD[k], { food: true, abv: 0, full: 1, foam: 0, col: { apple: 0xe8dfa0, crisps: 0xd8a63a, sandwich: 0xc9a468, water: 0xbfd8e8, coffee: 0x3a1a08, energy: 0xb8e030 }[k] });
+KINDS.bottle.price = 5;
 const geo = {}, mats = {};
 function liquidMat(k) {
   return new THREE.ShaderMaterial({
@@ -160,4 +171,25 @@ export function stepProp(d, dt, game) {
       d.quaternion.premultiply(new Q4().setFromUnitVectors(up, to)); d.position.y = sup + (yes ? .001 : r); d.vel.set(0, 0, 0); d.spin.set(0, 0, 0); d.asleep = true; return;
     }
   }
+}
+
+// ---- things to eat: made from a few simple shapes, and they get smaller bite by bite
+const std = (o) => { const m = new THREE.MeshStandardMaterial(o); m.onBeforeCompile = W.woozy; return m; };
+function label(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const word = (x, t, X, Y, px, col) => { x.font = `800 ${px}px "Alegreya Sans", system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
+const wrap = (bg, a, b, ink, band) => label(512, 256, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = band; x.fillRect(0, h * .66, w, h * .2); for (const X of [128, 384]) { word(x, a, X, h * .3, 62, ink); word(x, b, X, h * .52, 34, ink); } });
+const MAKE = {
+  apple: () => [[W.lathe([[0, .010], [.012, .002], [.026, .010], [.036, .034], [.0355, .050], [.026, .068], [.012, .072], [0, .062]], 24), std({ color: 0xb01c14, roughness: .32 })], [new THREE.CylinderGeometry(.0014, .002, .022, 6).translate(.001, .072, 0), std({ color: 0x3a2412, roughness: .9 })]],
+  crisps: () => { const g = new THREE.PlaneGeometry(.135, .19, 14, 18), b = g.attributes.position, back = g.clone().rotateY(Math.PI); for (const [q, s] of [[g, 1], [back, -1]]) { const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / .0675, w = p.getY(i) / .095; p.setZ(i, s * .026 * Math.pow(Math.max(0, (1 - u * u) * (1 - w * w * w * w)), .6) + .0016 * Math.sin(u * 9 + w * 14) * (1 - w * w)); } q.translate(0, .095, 0); q.computeVertexNormals(); } const m = std({ roughness: .3, metalness: .35, map: label(384, 512, (x, w, h) => { x.fillStyle = '#c8281c'; x.fillRect(0, 0, w, h); x.fillStyle = '#f4c02c'; x.beginPath(); x.ellipse(w / 2, h * .66, 130, 92, -.2, 0, 7); x.fill(); word(x, 'Night Owl', w / 2, h * .2, 62, '#fff4d8'); word(x, 'CHIPS', w / 2, h * .36, 82, '#ffe08a'); word(x, 'sea salt', w / 2, h * .66, 54, '#7a1a10'); x.fillStyle = '#d9d4c8'; x.fillRect(0, 0, w, 16); x.fillRect(0, h - 16, w, 16); }) }); return [[g, m], [back, m]]; },
+  sandwich: () => { const o = [], tri = (y0, y1, k, c, r = .85) => { const s = new THREE.Shape(); s.moveTo(-.055 * k, 0); s.lineTo(.055 * k, 0); s.lineTo(0, .078 * k); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: true, bevelSize: .0015, bevelThickness: .0015, bevelSegments: 1 }).translate(0, .012, y0); o.push([g, std({ color: c, roughness: r })]); }; tri(-.026, -.012, 1, 0xc79a5c); tri(-.011, -.006, 1.03, 0x4c8a2a); tri(-.005, .001, .98, 0xc8604a); tri(.002, .006, 1.02, 0xe8b83a, .5); tri(.008, .022, 1, 0xc79a5c); return o; },
+  water: () => [[W.lathe([[0, 0], [.029, .001], [.031, .008], [.031, .055], [.028, .062], [.031, .07], [.031, .135], [.024, .158], [.0125, .172], [.0125, .184], [0, .184]], 24), W.glassMat(0xb8dcff, .16)], [new THREE.CylinderGeometry(.0145, .0145, .016, 18).translate(0, .189, 0), std({ color: 0x1a5fae, roughness: .4 })], [new THREE.CylinderGeometry(.0315, .0315, .045, 24, 1, true).translate(0, .10, 0), std({ map: wrap('#e8f4ff', 'STILL', 'spring water', '#1a4a8a', '#3a8ad0'), roughness: .5 })]],
+  coffee: () => [[W.lathe([[0, 0], [.028, 0], [.0385, .105], [0, .105]], 28), std({ color: 0xe8e0d0, roughness: .8 })], [new THREE.CylinderGeometry(.0372, .0325, .052, 28, 1, true).translate(0, .057, 0), std({ map: wrap('#5a3418', 'NIGHT OWL', 'coffee', '#f4e4c4', '#7a4a24'), roughness: .9 })], [W.lathe([[0, .118], [.034, .118], [.037, .112], [.041, .108], [.041, .102], [.038, .102]], 28), std({ color: 0x17120f, roughness: .45 })]],
+  energy: () => [[W.lathe([[0, .003], [.021, 0], [.0285, .009], [.0285, .118], [.0235, .130], [.0235, .134], [.021, .131], [0, .131]], 24), std({ color: 0xb8bcc0, roughness: .28, metalness: .9 })], [new THREE.CylinderGeometry(.0289, .0289, .106, 24, 1, true).translate(0, .064, 0), std({ map: wrap('#101418', 'JITTERS', 'energy', '#c8ff3a', '#c8ff3a'), roughness: .3, metalness: .4 })]],
+};
+export class Food extends Drink {
+  constructor(kindName, game) {
+    super('tequila', game); const k = this.kind = KINDS[kindName]; this.kn = kindName; this.liq.material.dispose(); this.clear(); this.liq = { material: { dispose() {} }, visible: true }; this.body = new THREE.Group(); const parts = geo['f_' + kindName] ||= MAKE[kindName]();
+    for (const [g, m] of parts) { const o = new THREE.Mesh(g, m); o.castShadow = !m.transparent; if (m.transparent) o.renderOrder = 3; this.body.add(o); } this.add(this.body); this.sale = false;
+  }
+  tick(dt) { this.age += dt; this.world(); this.flow = 0; const L = this.level; if (this.kind.drink) this.body.visible = true; else { this.body.visible = L > .02; const s = .5 + .5 * L; this.body.scale.setScalar(s); } }
 }

@@ -5,13 +5,14 @@ import * as A from './audio.js';
 import { NPC, clamp } from './npc.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { BX, BZ, B, inBox, CASINO, SHOP, FLAT, STATION, cruisers, send, envAt, city } from './city.js';
+import { BX, BZ, B, inBox, CASINO, SHOP, FLAT, MART, STATION, cruisers, send, envAt, city } from './city.js';
 const V3 = THREE.Vector3, v = new V3(), rnd = (a, b) => a + Math.random() * (b - a);
 
 export const CITY_CAST = [
   { id: 'hank', file: 'Male_Adult_13', sex: 'm', name: 'Hank', home: { x: 32.5, z: 51, yaw: -Math.PI / 2 }, hp: 110, pow: 1.2, dry: true },
   { id: 'vic', file: 'Business_Male_01', sex: 'm', name: 'Vic', home: { x: 40.4, z: 7.25, yaw: 0 }, hp: 95, dry: true },
   { id: 'nick', voice: 'vic', file: 'Business_Male_01', sex: 'm', name: 'Nick, the other croupier', home: { x: 33.75, z: 7.3, yaw: 0 }, hp: 95, dry: true, tint: [.82, .86, 1] },
+  { id: 'gus', file: 'Male_Adult_14', sex: 'm', name: 'Gus', home: { x: 4.3, z: -6.65, yaw: Math.PI }, hp: 95, pow: .95, dry: true },
   { id: 'kyle', file: 'Male_Adult_09', sex: 'm', name: 'Kyle', home: { x: 2.1, z: 13.5, yaw: Math.PI / 2 }, hp: 125, pow: 1.15, roomie: true },
   ...[['Male_Adult_02', 'm'], ['Female_Adult_01', 'f'], ['Male_Adult_16', 'm'], ['Female_Adult_09', 'f'], ['Male_Adult_20', 'm'], ['Male_Adult_02', 'm', [.6, .7, .8]], ['Female_Adult_09', 'f', [.75, .6, .6]], ['Male_Adult_16', 'm', [.85, .75, .6]]].map(([file, sex, tint], i) => ({ id: 'walk' + i, voice: sex === 'm' ? 'manx' : 'womx', file, sex, tint, name: 'Passer-by', home: { x: 21.2, z: -20 + i * 9, yaw: 0 }, hp: 75, pow: .8, dry: true, walker: true })),
   ...[['Security_Male_01', 'm'], ['Security_Female_01', 'f'], ['Security_Male_01', 'm'], ['Security_Female_01', 'f']].map(([file, sex], i) => ({ id: 'cop' + i, voice: sex === 'm' ? 'cop' : 'copf', file, sex, name: ['Officer Boyle', 'Officer Reyes', 'Officer Hart', 'Officer Lund'][i], home: { x: 21.5, z: -44 + i, yaw: -Math.PI / 2 }, hp: 120, pow: 1.3, dry: true, cop: true, beat: i < 2 })),
@@ -74,7 +75,7 @@ function copBrain(n, dt, d0, facing0) {
   if (n.state === 'ko' || n.state === 'getup') return undefined; if (n.state === 'fight') { if (n.mad && !n.foe) { n.chase = n.mad; n.state = 'home'; } else if (n.foe) return undefined; else n.state = 'home'; } if (n.state === 'return') { n.state = 'home'; n.hp = n.maxHp; }
   const p = n.chase, r = p && heat.get(p.pid); if (!p || !r || r.h < 1 || p.out) { n.chase = null; n.draw = 0; n.aimK = 0;
     if (n.chat > 0) { n.chat -= dt; n.turn(facing0, dt, 4); n.play(n.clip('idle_neutral_01'), .4); return 1; } if ((n.scan = (n.scan || 0) - dt) < 0) { n.scan = 1; if (!n.cfg.beat ? dist(n.pos) > 30 && !seen(n.pos) : dist(n.pos) > 66) { if (n.cfg.beat && players().some((q) => W.inCity(q.head))) place(n, players()[0].head, 26, 56); else n.gone = !n.cfg.beat; } }
-    if (W.inCity(n.pos) && !inBox(n.pos, CASINO) && !inBox(n.pos, SHOP) && !inBox(n.pos, FLAT)) stroll(n, dt, 1.1); else n.walk(dt, new V3(21.8, 0, 6.5), 1.6); return d0 < 3 ? 1 : 0; }
+    if (W.inCity(n.pos) && !inBox(n.pos, CASINO) && !inBox(n.pos, SHOP) && !inBox(n.pos, FLAT) && !inBox(n.pos, MART)) stroll(n, dt, 1.1); else n.walk(dt, new V3(21.8, 0, 6.5), 1.6); return d0 < 3 ? 1 : 0; }
   n.who = p; const S = Math.floor(r.h), h = p.head, dx = h.x - n.pos.x, dz = h.z - n.pos.z, d = Math.hypot(dx, dz), facing = Math.atan2(dx, dz), los = d < 28 && W.outside(h) === W.outside(n.pos) && W.clear(n.pos, h, .02, 1.45); if (los) { r.cold = 0; r.at.copy(h); }
   const talk = n.voice && !n.voice.done(); n.cry = (n.cry || rnd(0, 2)) - dt; if (los && n.cry < 0 && !talk) { n.cry = rnd(4, 9); n.say(S >= 3 ? 'shoot' : d < 4 ? 'taunt' : 'halt', 3); } if (n.flinch > 0) n.flinch -= dt;
   const shoot = S >= 3; n.draw = shoot ? 1 : 0; if (n.pistol) n.pistol.visible = shoot;

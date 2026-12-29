@@ -5,7 +5,7 @@ import * as A from './audio.js';
 import { loadAvatar, LOOKS } from './avatar.js';
 import { Weapon } from './weapons.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 1000, va = (v) => [r3(v.x), r3(v.y), r3(v.z)], qa = (q) => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], av = (a) => new V3(a[0], a[1], a[2]);
-export const MAX = 4, PROTO = 3;
+export const MAX = 4, PROTO = 4;
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', te = new TextEncoder(), td = new TextDecoder();

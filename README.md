@@ -45,6 +45,7 @@ The gate at the end of the alley opens once the city has loaded. Nine blocks, a 
 
 - **The Golden Ace** (straight across the road): slots at $5 or $25, roulette with $10 chips, blackjack at $20 a hand. Play money only. Payouts are at the top of `js/casino.js`; the slots pay back about 95%.
 - **Your flat** (first door on the right out of the alley, next to the bar): a bed that sobers you up and heals you, a few drinks, and Kyle, a roommate who insults you, takes $5 to $15 at a time and starts fights. Knock him out to get your money back. The police ignore whatever happens in there.
+- **Night Owl Grocery** (first door on the left out of the alley): apples $2, chips $3 and sandwiches $6 heal you and line your stomach. Water $2 and coffee $4 sober you up. An energy drink, $5, makes you run faster for 45 seconds. Beer is $5. Gus runs the till, and he fights back.
 - **Hank's Guns & Ammo** (right out of the alley): knife $25, crowbar $40, grenade $75, fire axe $90, revolver $180, katana $250, submachine gun $350, pump shotgun $400, hunting rifle $500, assault rifle $650, and Nico's pistol and sawn-off.
 - **Police** (`js/cops.js`): hurting people in the street, shooting or killing raises a wanted level from one to five stars. They arrest you at one or two stars and shoot at three or more. Stars fade while no officer can see you. An arrest costs your weapons and half your money.
 
