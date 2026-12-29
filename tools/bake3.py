@@ -1,6 +1,6 @@
 import bpy,sys,os,time,numpy as np
 n=sys.argv[1];spp=int(sys.argv[2]);S=int(sys.argv[3])
-bpy.ops.wm.open_mainfile(filepath=os.path.abspath('out/inter.blend'));sc=bpy.context.scene
+bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f'out/{sys.argv[5] if len(sys.argv)>5 else "inter"}.blend'));sc=bpy.context.scene
 sc.render.engine='CYCLES';c=sc.cycles;c.samples=spp;c.use_denoising=True;c.max_bounces=6;c.diffuse_bounces=5;c.sample_clamp_indirect=3;c.use_adaptive_sampling=False
 sc.render.threads_mode='FIXED';sc.render.threads=int(sys.argv[4])
 o=bpy.data.objects[n];im=bpy.data.images.new('bk',S,S,float_buffer=True,alpha=False)

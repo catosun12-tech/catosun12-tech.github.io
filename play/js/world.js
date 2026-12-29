@@ -52,7 +52,7 @@ export const ROOM = { x: 6, z: 4.5, h: 3.2 };
 export const BAR = { top: 1.085, x0: -4.25, x1: 2.45, z0: -2.85, z1: -2.1 };
 export const T1 = new V3(3.9, .75, -.9), T2 = new V3(-4.6, .75, .6), HT = new V3(.9, 1.08, 2.35), POOL = new V3(-2.7, .8, 2.75);
 export const ALLEY = { x0: -5, x1: 8, z1: 8.4 }, DOOR = { x0: -.6, x1: .5, z: 4.585 };
-export const outside = (p) => p.z > 4.6 || p.x > 6.3, inCity = (p) => p.x > 8 || (p.x > 6.3 && (p.z < 4.6 || p.z > 8.5));
+export const outside = (p) => p.z > 4.6 || p.x > 6.3, inCity = (p) => p.x > 8 || p.z > 9 || (p.x > 6.3 && (p.z < 4.6 || p.z > 8.5));
 export const gate = { open: false, a: 0, L: null, R: null, c: null }; let bounds = null;
 export const movers = []; // boxes that drive around
 // colliders by 4 m square, so a big city costs no more than a small room
@@ -86,7 +86,7 @@ function buildGrid() {
   }
 }
 let cg = null, CGW = 0, CGH = 0, CX = 0, CZ = 0;
-export function buildCityGrid(b) { bounds = b; CX = b.x0; CZ = b.z0; CGW = Math.ceil(b.x1 - b.x0); CGH = Math.ceil(b.z1 - b.z0); cg = new Uint8Array(CGW * CGH); const p = new V3(); for (let j = 0; j < CGH; j++) for (let i = 0; i < CGW; i++) { p.set(CX + i + .5, 0, CZ + j + .5); for (const c of near(p)) if (c.a.y < 1.5 && p.x > c.a.x - .24 && p.x < c.b.x + .24 && p.z > c.a.z - .24 && p.z < c.b.z + .24) { cg[j * CGW + i] = 1; break; } } }
+export function buildCityGrid(b) { bounds = b; CX = -2; CZ = b.z0; CGW = Math.ceil(b.x1 - CX); CGH = Math.ceil(b.z1 - b.z0); cg = new Uint8Array(CGW * CGH); const p = new V3(); for (let j = 0; j < CGH; j++) for (let i = 0; i < CGW; i++) { p.set(CX + i + .5, 0, CZ + j + .5); for (const c of near(p)) if (c.a.y < 1.5 && p.x > c.a.x - .24 && p.x < c.b.x + .24 && p.z > c.a.z - .24 && p.z < c.b.z + .24) { cg[j * CGW + i] = 1; break; } } }
 // nothing solid between two points on the floor (h: at this height)
 export function clear(a, b, r = .26, h = 0) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / .4), p = new V3(); for (let k = 0; k <= n; k++) { p.set(a.x + dx * k / (n || 1), h, a.z + dz * k / (n || 1)); for (const c of near(p)) if (c.name !== 'door' && c.a.y < Math.max(1.5, h) && c.b.y > h && p.x > c.a.x - r && p.x < c.b.x + r && p.z > c.a.z - r && p.z < c.b.z + r) return false; } return true; }
 function cityPath(from, to) {

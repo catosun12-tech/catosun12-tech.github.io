@@ -5,7 +5,7 @@ import * as A from './audio.js';
 import { loadAvatar, LOOKS } from './avatar.js';
 import { Weapon } from './weapons.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 1000, va = (v) => [r3(v.x), r3(v.y), r3(v.z)], qa = (q) => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], av = (a) => new V3(a[0], a[1], a[2]);
-export const MAX = 4, PROTO = 2;
+export const MAX = 4, PROTO = 3;
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', te = new TextEncoder(), td = new TextDecoder();
@@ -120,7 +120,7 @@ export class Net {
     if (m.k === 'gh' && g.people[m.i]) { const n = g.people[m.i]; g.gore.hit(n, av(m.d), m.w, m.z, av(m.a), m.g); n.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, av(m.a), .8); }
     if (m.k === 'ph') { if (m.to === this.id && !m.fx) g.hurtBy(m); else this.fx(m); }
     if (m.k === 'line') { const n = g.people[m.i]; if (n) n.speak(m.c); }
-    if (m.k === 'loot') g.loot(g.people[m.i], m.c); if (m.k === 'tell') g.tell(m.t);
+    if (m.k === 'loot') g.loot(g.people[m.i], m.c); if (m.k === 'tell') g.tell(m.t); if (m.k === 'rob' && g.people[m.i]) g.rob(g.people[m.i]);
   }
   fx(m) { const a = this.players.get(m.to); if (!a || m.by === this.id) return; const at = av(m.a); this.game.gore.hit(a, av(m.d), m.w, m.z, at, m.g); a.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, at, .7); }
   see(s) { // another player's latest state

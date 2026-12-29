@@ -1,7 +1,7 @@
 CAST={
 'ray':('am_michael',1.0),'dale':('am_onyx',.95),'vince':('am_fenrir',1.05),'marcus':('am_eric',1.0),
 'walt':('bm_lewis',.92),'renee':('af_bella',1.0),'jess':('af_sarah',1.05),'gary':('am_puck',1.05),'nico':('am_liam',1.04),'roxy':('af_nova',1.0),
-'hank':('bm_george',.95),'vic':('am_adam',1.0),'cop':('am_echo',1.05),'copf':('af_kore',1.05),'manx':('am_eric',1.08),'womx':('af_sky',1.05)}
+'hank':('bm_george',.95),'vic':('am_adam',1.0),'cop':('am_echo',1.05),'copf':('af_kore',1.05),'kyle':('am_puck',.98),'manx':('am_eric',1.08),'womx':('af_sky',1.05)}
 L={
 'ray':{
  'greet':["Evening. What are you having?","Welcome to the Last Round. Grab a glass, they're on the bar."],
@@ -135,4 +135,16 @@ L={
  'greet':["Hi.","Sorry, I'm late.","Nice night. If you like rain."],'chat':["There's a gun shop next to a casino. What could go wrong?","Is the Last Round still open? I could use one."],
  'panic':["Oh my god! Somebody help!","Run! Run!","Call the police!"],
  'mad':["Excuse me? What is wrong with you?"],'taunt':["Get away from me!","I have pepper spray!"],'hurt':["Ow!","Hey!","Ah!"],'win':["Creep!"],'watch':["Oh no. Not again!"],'cheers':["No, thank you."],'peace':["Just go away."]},
+'kyle':{
+ 'greet':["Oh. You're back. I ate your dinner.","Shut the door, you're letting my smell out.","You owe me rent. No, I don't pay rent. You owe me anyway."],
+ 'chat':["I used your toothbrush on the sink. You're welcome.","I sold your bike. We needed beer.","Your mom called. I told her you were in prison.","I'm not lazy. I'm just better than having a job.","If you want clean dishes, buy new ones."],
+ 'steal':["Thanks for the loan. You're never getting it back.","I'll take that. House tax.","What? It was falling out of your pocket."],
+ 'drunk':["You're the worst roommate I ever had. And I had a goat.","This is my house. You just pay for it."],
+ 'cheers':["You're buying the next one. And the last one."],
+ 'mad':["You want to go? Let's go!","That's it! I'm throwing you out of your own house!"],
+ 'taunt':["I'll put your head through that TV!","Cry about it!","I'm keeping your room!"],
+ 'hurt':["Ow! My face!","Agh!","Oof!"],
+ 'win':["Good night, loser. I'm taking your wallet."],
+ 'peace':["Fine. Fine! You're still doing the dishes."],
+ 'watch':["Not on my couch!"]},
 }

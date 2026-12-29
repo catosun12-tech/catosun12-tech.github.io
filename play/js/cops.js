@@ -5,13 +5,14 @@ import * as A from './audio.js';
 import { NPC, clamp } from './npc.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { BX, BZ, B, inBox, CASINO, SHOP, STATION, cruisers, send, envAt, city } from './city.js';
+import { BX, BZ, B, inBox, CASINO, SHOP, FLAT, STATION, cruisers, send, envAt, city } from './city.js';
 const V3 = THREE.Vector3, v = new V3(), rnd = (a, b) => a + Math.random() * (b - a);
 
 export const CITY_CAST = [
   { id: 'hank', file: 'Male_Adult_13', sex: 'm', name: 'Hank', home: { x: 32.5, z: 51, yaw: -Math.PI / 2 }, hp: 110, pow: 1.2, dry: true },
   { id: 'vic', file: 'Business_Male_01', sex: 'm', name: 'Vic', home: { x: 40.4, z: 7.25, yaw: 0 }, hp: 95, dry: true },
   { id: 'nick', voice: 'vic', file: 'Business_Male_01', sex: 'm', name: 'Nick, the other croupier', home: { x: 33.75, z: 7.3, yaw: 0 }, hp: 95, dry: true, tint: [.82, .86, 1] },
+  { id: 'kyle', file: 'Male_Adult_09', sex: 'm', name: 'Kyle', home: { x: 2.1, z: 13.5, yaw: Math.PI / 2 }, hp: 125, pow: 1.15, roomie: true },
   ...[['Male_Adult_02', 'm'], ['Female_Adult_01', 'f'], ['Male_Adult_16', 'm'], ['Female_Adult_09', 'f'], ['Male_Adult_20', 'm'], ['Male_Adult_02', 'm', [.6, .7, .8]], ['Female_Adult_09', 'f', [.75, .6, .6]], ['Male_Adult_16', 'm', [.85, .75, .6]]].map(([file, sex, tint], i) => ({ id: 'walk' + i, voice: sex === 'm' ? 'manx' : 'womx', file, sex, tint, name: 'Passer-by', home: { x: 21.2, z: -20 + i * 9, yaw: 0 }, hp: 75, pow: .8, dry: true, walker: true })),
   ...[['Security_Male_01', 'm'], ['Security_Female_01', 'f'], ['Security_Male_01', 'm'], ['Security_Female_01', 'f']].map(([file, sex], i) => ({ id: 'cop' + i, voice: sex === 'm' ? 'cop' : 'copf', file, sex, name: ['Officer Boyle', 'Officer Reyes', 'Officer Hart', 'Officer Lund'][i], home: { x: 21.5, z: -44 + i, yaw: -Math.PI / 2 }, hp: 120, pow: 1.3, dry: true, cop: true, beat: i < 2 })),
 ];
@@ -25,11 +26,12 @@ export function crime(who, k, floor = 0) { // k stars more, and at least floor
 }
 export const clearHeat = (pid) => { heat.delete(pid); for (const c of cops) if (c.chase && c.chase.pid === pid) { c.chase = null; } };
 export function hurtSomeone(n, who, power, wp, died) { // called on every hit that lands on a person
-  if (!who || n.cfg.player) return; const out = W.inCity(n.pos), cop = n.cfg.cop; if (cop) { crime(who, died ? 1.2 : .5, died ? 4 : 3); return; }
+  if (!who || n.cfg.player || (n.cfg.roomie && inBox(n.pos, FLAT))) return; const out = W.inCity(n.pos), cop = n.cfg.cop; if (cop) { crime(who, died ? 1.2 : .5, died ? 4 : 3); return; }
   if (died && wp) crime(who, out ? 1.2 : .9, out ? 2 : 1); else if (wp) crime(who, out ? .5 : .2, out ? 1 : 0); else if (out) crime(who, .34); // nobody calls the police about a bar fight
   if (out) panic(n.pos, who, 13, n);
 }
-export function gunfire(from, who) { if (!city.ready) return; if (W.inCity(from)) { crime(who, .25, 1); panic(from, who, 24); } }
+export function gunfire(from, who) { if (!city.ready || inBox(from, FLAT)) return; // thin walls, but nobody in that building ever calls
+  if (W.inCity(from)) { crime(who, .25, 1); panic(from, who, 24); } }
 function panic(at, who, r, not) { for (const n of walkers) if (n !== not && !n.gone && n.state === 'home' && n.pos.distanceTo(at) < r) scare(n, who); }
 function scare(n, who) { n.state = 'flee'; n.fear = rnd(8, 14); n.path = null; n.from = who; if (Math.random() < .5) setTimeout(() => n.state === 'flee' && n.say('panic', 3), 150 + Math.random() * 1200); }
 
@@ -55,13 +57,24 @@ function walkerBrain(n, dt, d, facing) {
   stroll(n, dt, n.cfg.sex === 'f' ? 1.15 : 1.25); if (d < 1.9 && !n.met && !G.fighting) { n.met = true; if (Math.random() < .5) n.say('greet', 0); } if (d > 14) n.met = false; return d < 2.6 ? .8 : 0;
 }
 
+// ---- Kyle, who lives in your flat, pays nothing, and helps himself to your money
+function kyleBrain(n, dt, d, facing) {
+  const p = n.who, inside = inBox(p.head, FLAT); if (n.state === 'fight' && !n.foe && !inBox(n.pos, FLAT) && d > 9) { n.state = 'return'; n.path = null; n.say('win', 2); return 0; }
+  if (n.state === 'fight') { n.sore = 40; n.lurk = false; return undefined; } if (n.state !== 'home') return undefined;
+  n.sore = Math.max(0, (n.sore || 0) - dt); if (!inside) { n.lurk = false; n.wait = rnd(9, 16); n.nag = 0; if (d > 14) n.met = false; if (Math.hypot(n.pos.x - n.home.x, n.pos.z - n.home.z) > .5) { n.state = 'return'; n.path = null; } return undefined; }
+  if (!n.met && d < 5.5 && !G.fighting) { n.met = true; n.gesture = 3; n.say('greet', 2); } n.nag = (n.nag || 0) + dt;
+  if (n.lurk) { if (d > 1.15) { n.walk(dt, new V3(p.head.x, 0, p.head.z), 1.3); if ((n.lurk += dt) > 14) { n.lurk = false; n.state = 'return'; n.path = null; } return 1; } n.turn(facing, dt, 6); n.lurk = false; n.wait = rnd(28, 45); n.path = null; if (p.me) G.rob(n); else G.net.to(p, { k: 'rob', i: G.people.indexOf(n) }); n.say('steal', 3); n.state = 'return'; n.path = null; return 1; }
+  if ((n.wait = (n.wait ?? 10) - dt) < 0 && !n.drinking && !n.sore && !G.fighting && !G.out) { n.lurk = .01; n.path = null; }
+  if (n.nag > 75 && d < 3 && !n.sore && !G.fighting && !G.out) { n.nag = 0; n.provoke(); return 1; } return undefined;
+}
+
 // ---- police
 const armed = (p) => ['L', 'R'].some((s) => { const i = p.me ? G.mine().D[s].item : p.D[s].item; return i && i.kind.weapon; });
 function copBrain(n, dt, d0, facing0) {
   if (n.state === 'ko' || n.state === 'getup') return undefined; if (n.state === 'fight') { if (n.mad && !n.foe) { n.chase = n.mad; n.state = 'home'; } else if (n.foe) return undefined; else n.state = 'home'; } if (n.state === 'return') { n.state = 'home'; n.hp = n.maxHp; }
   const p = n.chase, r = p && heat.get(p.pid); if (!p || !r || r.h < 1 || p.out) { n.chase = null; n.draw = 0; n.aimK = 0;
     if (n.chat > 0) { n.chat -= dt; n.turn(facing0, dt, 4); n.play(n.clip('idle_neutral_01'), .4); return 1; } if ((n.scan = (n.scan || 0) - dt) < 0) { n.scan = 1; if (!n.cfg.beat ? dist(n.pos) > 30 && !seen(n.pos) : dist(n.pos) > 66) { if (n.cfg.beat && players().some((q) => W.inCity(q.head))) place(n, players()[0].head, 26, 56); else n.gone = !n.cfg.beat; } }
-    if (W.inCity(n.pos) && !inBox(n.pos, CASINO) && !inBox(n.pos, SHOP)) stroll(n, dt, 1.1); else n.walk(dt, new V3(21.8, 0, 6.5), 1.6); return d0 < 3 ? 1 : 0; }
+    if (W.inCity(n.pos) && !inBox(n.pos, CASINO) && !inBox(n.pos, SHOP) && !inBox(n.pos, FLAT)) stroll(n, dt, 1.1); else n.walk(dt, new V3(21.8, 0, 6.5), 1.6); return d0 < 3 ? 1 : 0; }
   n.who = p; const S = Math.floor(r.h), h = p.head, dx = h.x - n.pos.x, dz = h.z - n.pos.z, d = Math.hypot(dx, dz), facing = Math.atan2(dx, dz), los = d < 28 && W.outside(h) === W.outside(n.pos) && W.clear(n.pos, h, .02, 1.45); if (los) { r.cold = 0; r.at.copy(h); }
   const talk = n.voice && !n.voice.done(); n.cry = (n.cry || rnd(0, 2)) - dt; if (los && n.cry < 0 && !talk) { n.cry = rnd(4, 9); n.say(S >= 3 ? 'shoot' : d < 4 ? 'taunt' : 'halt', 3); } if (n.flinch > 0) n.flinch -= dt;
   const shoot = S >= 3; n.draw = shoot ? 1 : 0; if (n.pistol) n.pistol.visible = shoot;
@@ -116,6 +129,6 @@ class Citizen extends NPC {
 }
 export async function loadCrowd(game) {
   G = game; const l = new GLTFLoader(), files = [...new Set(CITY_CAST.map((c) => c.file))], got = {}; for (const f of files) got[f] = await l.loadAsync(`data/${f}.glb`); const used = new Set(), out = [];
-  for (const c of CITY_CAST) { let s = got[c.file].scene; const again = used.has(c.file); used.add(c.file); if (again) s = clone(got[c.file].__raw); else { got[c.file].__raw = clone(s); } const cfg = { ...c, brain: c.walker ? walkerBrain : c.cop ? copBrain : null }; s.traverse((o) => { if (o.isSkinnedMesh) o.material = o.material.clone(); }); const n = new Citizen(cfg, { scene: s }, game); out.push(n); await new Promise((r) => setTimeout(r, 0)); }
+  for (const c of CITY_CAST) { let s = got[c.file].scene; const again = used.has(c.file); used.add(c.file); if (again) s = clone(got[c.file].__raw); else { got[c.file].__raw = clone(s); } const cfg = { ...c, brain: c.roomie ? kyleBrain : c.walker ? walkerBrain : c.cop ? copBrain : null }; s.traverse((o) => { if (o.isSkinnedMesh) o.material = o.material.clone(); }); const n = new Citizen(cfg, { scene: s }, game); out.push(n); await new Promise((r) => setTimeout(r, 0)); }
   walkers = out.filter((n) => n.cfg.walker); cops = out.filter((n) => n.cfg.cop); return out;
 }
