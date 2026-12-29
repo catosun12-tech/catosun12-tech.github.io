@@ -43,5 +43,5 @@ export async function loadHands(scene, knuckles) {
   };
   const L = make('L'), R = make('R');
   for (const h of [L, R]) { scene.attach(h.F); scene.attach(h.H); scene.add(h.holder); }
-  scene.add(g.scene); return { L, R };
+  scene.add(g.scene); return { L, R, env(e) { for (const s of ['L', 'R']) for (const m of M[s]) { m.material.envMap = e; m.material.envMapRotation.set(0, 0, 0); } } };
 }

@@ -28,7 +28,7 @@ export class Stick {
 // keep a small ball out of the floor, walls and furniture; returns the surface normal when it touched
 function push(p, r) {
   let n = null; if (p.y < r) { p.y = r; n = UP; } const x = p.x, z = p.z; W.keepIn(p, r + .02); if (p.x !== x) n = new V3(Math.sign(p.x - x), 0, 0); if (p.z !== z) n = new V3(0, 0, Math.sign(p.z - z));
-  for (const c of W.colliders) if (p.x > c.a.x - r && p.x < c.b.x + r && p.z > c.a.z - r && p.z < c.b.z + r && p.y < c.b.y + r && p.y > c.a.y - r) { const e = [[p.x - c.a.x + r, 'x', -1], [c.b.x + r - p.x, 'x', 1], [p.z - c.a.z + r, 'z', -1], [c.b.z + r - p.z, 'z', 1], [c.b.y + r - p.y, 'y', 1]].sort((a, b) => a[0] - b[0])[0]; p[e[1]] += e[2] * e[0]; n = new V3(); n[e[1]] = e[2]; }
+  for (const c of W.near(p)) if (p.x > c.a.x - r && p.x < c.b.x + r && p.z > c.a.z - r && p.z < c.b.z + r && p.y < c.b.y + r && p.y > c.a.y - r) { const e = [[p.x - c.a.x + r, 'x', -1], [c.b.x + r - p.x, 'x', 1], [p.z - c.a.z + r, 'z', -1], [c.b.z + r - p.z, 'z', 1], [c.b.y + r - p.y, 'y', 1]].sort((a, b) => a[0] - b[0])[0]; p[e[1]] += e[2] * e[0]; n = new V3(); n[e[1]] = e[2]; }
   return n;
 }
 

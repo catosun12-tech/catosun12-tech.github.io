@@ -19,6 +19,9 @@ Add `?low` to the address to turn off shadows and post effects.
 | Punch | left click | swing |
 | Block | right click, empty hands | fists by your face |
 | Throw | F or right click | let go mid-swing |
+| Run | Shift | click the left stick |
+| Casino buttons | E | press with a fingertip, or point and pull the trigger |
+| Reload | R | B |
 
 ## The alley
 
@@ -36,11 +39,21 @@ Weapons can kill, sever limbs and blow people apart (`js/gibs.js`). Whoever dies
 
 Roxy waits by the alley gate. For $40 she comes along for four minutes: she follows you, drinks with you and joins your fights. In a headset, squeeze the grip near her shoulder to hire her.
 
+## The city
+
+The gate at the end of the alley opens once the city has loaded. Nine blocks, a park, traffic and people. `js/city.js` builds the streets and drives the cars.
+
+- **The Golden Ace** (straight across the road): slots at $5 or $25, roulette with $10 chips, blackjack at $20 a hand. Play money only. Payouts are at the top of `js/casino.js`; the slots pay back about 95%.
+- **Hank's Guns & Ammo** (right out of the alley): knife $25, crowbar $40, grenade $75, fire axe $90, revolver $180, katana $250, submachine gun $350, pump shotgun $400, hunting rifle $500, assault rifle $650, and Nico's pistol and sawn-off.
+- **Police** (`js/cops.js`): hurting people in the street, shooting or killing raises a wanted level from one to five stars. They arrest you at one or two stars and shoot at three or more. Stars fade while no officer can see you. An arrest costs your weapons and half your money.
+
+In a headset, money, wins and losses, stars, health, ammo, hints and messages float in front of you (`js/hud.js`).
+
 ## Multiplayer
 
 Up to four players. Open **Play with friends** in the menu, press **Open a room** and send the link, or type the six-character code on the other device.
 
-There is no game server. Players find each other through two public MQTT brokers (messages are encrypted with the room code), then connect directly over WebRTC, which means players' devices can see each other's IP addresses. The host's browser runs the bar's people. Some strict networks block direct connections; a TURN server added to `ICE` in `js/net.js` would fix those. Code: `js/net.js` (rooms and syncing), `js/avatar.js` (other players' bodies).
+There is no game server. Players find each other through two public MQTT brokers (messages are encrypted with the room code), then connect directly over WebRTC, which means players' devices can see each other's IP addresses. The host's browser runs the people, police and traffic. Money and casino games are each player's own. Some strict networks block direct connections; a TURN server added to `ICE` in `js/net.js` would fix those. Code: `js/net.js` (rooms and syncing), `js/avatar.js` (other players' bodies).
 
 It needs an https page (or localhost) and does not work inside the claude.ai preview, which blocks outside connections.
 
@@ -56,5 +69,6 @@ It needs an https page (or localhost) and does not work inside the claude.ai pre
 - Commercial Refrigerator: Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, based on "Commercial Fridge" by Sean Thomas (https://sketchfab.com/3d-models/commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473), CC BY 4.0
 - Sheen Wood Leather Sofa: Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, original by Fran Calvente, CC0
 - Anisotropy Barn Lamp: Eric Chadwick, © 2023 Wayfair, LLC, CC BY 4.0
-- The three models above were resized, merged and re-lit. License: https://creativecommons.org/licenses/by/4.0/
+- Car Concept: Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0. Simplified, repainted, badges removed
+- The refrigerator, sofa and lamp were resized, merged and re-lit. License: https://creativecommons.org/licenses/by/4.0/
 - Voices generated with Kokoro (Apache-2.0). Music rendered with the FluidR3 soundfont.

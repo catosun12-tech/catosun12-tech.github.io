@@ -54,7 +54,7 @@ export class NPC {
         if (m.name.startsWith('opacity')) { m.transparent = false; m.alphaTest = .35; m.alphaToCoverage = true; m.side = THREE.DoubleSide; m.depthWrite = true; m.roughness = .6; }
         else { m.transparent = false; m.alphaTest = 0; } m.metalness = 0; m.envMapIntensity = 1.15;
         for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
-        m.onBeforeCompile = m.name.startsWith('opacity') ? W.woozy : woundShader(this.gore); if (cfg.dealer || cfg.hire) W.useStreetEnv(m);
+        m.onBeforeCompile = m.name.startsWith('opacity') ? W.woozy : woundShader(this.gore); 
       }
     });
     const h = cfg.seat ? W.seat(...cfg.seat) : cfg.home; this.home = h; this.pos = new V3(h.x, 0, h.z); this.yaw = h.yaw; this.root.position.copy(this.pos); this.root.rotation.y = this.yaw;
@@ -70,7 +70,7 @@ export class NPC {
     this.bub = bubble(); game.scene.add(this.bub); this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: game.blobTex, transparent: true, depthWrite: false, opacity: .55 })); this.blob.rotation.x = -Math.PI / 2; this.blob.position.y = .006; game.scene.add(this.blob);
     this.play(this.idle(), 0); this.time = Math.random() * 5; this.sample(0); this.applyPose();
     this.root.updateMatrixWorld(true); const f = Math.min(this.b.L_Foot.getWorldPosition(v1).y, this.b.R_Foot.getWorldPosition(v2).y); if (!cfg.seat) this.yOff = this.restFoot - f;
-    this.net = null; this.who = this.mad = this.boss = null; this.punches = 0; if (!cfg.bar && !cfg.dealer && !cfg.player) this.makeGlass(); if (cfg.hire) { this.glass.visible = false; this.play(this.idle(), 0); }
+    this.net = null; this.who = this.mad = this.boss = null; this.punches = 0; if (!cfg.bar && !cfg.dealer && !cfg.player && !cfg.dry) this.makeGlass(); if (cfg.dry) this.drunk = .1; if (cfg.hire) { this.glass.visible = false; this.play(this.idle(), 0); }
   }
   clip(n) { const s = this.cfg.sex; return AN.clips[`${s}_${n}`] ? `${s}_${n}` : `m_${n}`; }
   idle() {
@@ -134,7 +134,7 @@ export class NPC {
   say(cat, prio = 0) {
     if (this.game.net.guest) return this.net ? this.ask('say', cat, prio) : false;
     if (this.dead || (this.state === 'ko' && cat !== 'hurt')) return false; if (this.voice && !this.voice.done() && prio <= (this.prio || 0)) return false; if (this.voice) this.voice.stop();
-    const k = A.pickLine(this.id, cat); if (!k) return false; this.prio = prio; this.speak(k); this.game.net.ev({ k: 'line', i: this.game.people.indexOf(this), c: k }); return true;
+    const k = A.pickLine(this.cfg.voice || this.id, cat); if (!k) return false; this.prio = prio; this.speak(k); this.game.net.ev({ k: 'line', i: this.game.people.indexOf(this), c: k }); return true;
   }
   headPos(o) { return this.b.Head.getWorldPosition(o).add(v4.set(0, .07, 0)); }
   chest(o) { return this.b.Spine2.getWorldPosition(o); }
@@ -144,7 +144,7 @@ export class NPC {
   hit(dir, power, zone, at, glass, wp, far) { // wp: { kind, part, dist } when a weapon did it
     if (this.exploded) return; if (this.dead && zone === 'head' && this.cut.head) zone = 'body';
     const N = this.game.net; this.game.gore.hit(this, dir, power, zone, at, glass); if (N.on && !far) { const m = { i: this.game.people.indexOf(this), d: dir.toArray(), w: power, z: zone, a: at.toArray(), g: !!glass }; if (N.guest) { this.jolt(dir, power, zone); N.ev({ k: 'hit', ...m, wp }); return; } N.ev({ k: 'gh', ...m }); }
-    this.mad = this.game.hitBy || this.game.me;
+    this.mad = this.game.hitBy || this.game.me; { const live = this.state !== 'ko' && !this.cfg.bar; if (live) this.game.harmed(this, this.mad, power, wp, this.hp <= power); }
     if (this.state === 'ko') { if (this.rag) for (const p of this.rag.p) p.o.addScaledVector(dir, -Math.min(power, 40) * (wp ? .0009 : .0006)); if (wp && ((this.meat = (this.meat || 30) - power) <= 0 || !this.dead)) { this.game.gibs.kill(this, dir, wp, at); this.meat = 45; } return; }
     const J = this.jerk, k = clamp(power / 20, .4, 2.2); (zone === 'head' ? J.hv : J.sv).addScaledVector(dir, k * (zone === 'head' ? 9 : 5)); J.sv.addScaledVector(dir, k * 2);
     this.hp -= power; this.flinch = .32; this.pos.addScaledVector(v1.set(dir.x, 0, dir.z), .05 * k); if (this.punch && this.punch.t < .16) this.punch = null; this.cool = Math.max(this.cool, .4);
@@ -178,7 +178,7 @@ export class NPC {
         for (const q of R.p) {
           if (q.off) continue; q.floor = false; if (q.x.y < q.r) { q.x.y = q.r; q.floor = true; }
           W.keepIn(q.x, q.r + .1);
-          for (const c of W.colliders) if (q.x.x > c.a.x - q.r && q.x.x < c.b.x + q.r && q.x.z > c.a.z - q.r && q.x.z < c.b.z + q.r && q.x.y < c.b.y + q.r && q.x.y > c.a.y - q.r) {
+          for (const c of W.near(q.x)) if (q.x.x > c.a.x - q.r && q.x.x < c.b.x + q.r && q.x.z > c.a.z - q.r && q.x.z < c.b.z + q.r && q.x.y < c.b.y + q.r && q.x.y > c.a.y - q.r) {
             const e = [[q.x.x - c.a.x + q.r, 'x', -1], [c.b.x + q.r - q.x.x, 'x', 1], [q.x.z - c.a.z + q.r, 'z', -1], [c.b.z + q.r - q.x.z, 'z', 1], [c.b.y + q.r - q.x.y, 'y', 1]].sort((a, b) => a[0] - b[0])[0]; q.x[e[1]] += e[2] * e[0]; q.floor = e[1] === 'y';
           }
         }
@@ -194,7 +194,7 @@ export class NPC {
     set('Neck', dC); limb('Head', 'neck', 'head', dC); for (const s of ['l', 'r']) { const S = s.toUpperCase(); const u = limb(`${S}_UpperArm`, 's' + s, 'e' + s, dC); limb(`${S}_Forearm`, 'e' + s, 'h' + s, u); const t = limb(`${S}_Thigh`, 't' + s, 'k' + s, dP); limb(`${S}_Calf`, 'k' + s, 'f' + s, t); }
   }
   revive() { // whoever was left in pieces is back on shift a minute later, as if nothing happened
-    const H = this.game.head, s = [[-4.4, 6.4], [4.9, .7], [-5.2, 3.8]].sort((a, b) => Math.hypot(b[0] - H.x, b[1] - H.z) - Math.hypot(a[0] - H.x, a[1] - H.z))[0]; this.game.gibs.restore(this); this.rag = null; this.koCount = 0; this.hp = this.maxHp; this.gore.gK.value = 0; for (const w of this.gore.gW.value) w.w = 0;
+    const H = this.game.head, s = this.cfg.dry ? [this.home.x, this.home.z] : [[-4.4, 6.4], [4.9, .7], [-5.2, 3.8]].sort((a, b) => Math.hypot(b[0] - H.x, b[1] - H.z) - Math.hypot(a[0] - H.x, a[1] - H.z))[0]; this.game.gibs.restore(this); this.rag = null; this.koCount = 0; this.hp = this.maxHp; this.gore.gK.value = 0; for (const w of this.gore.gW.value) w.w = 0;
     this.pos.set(s[0], 0, s[1]); W.pushOut(this.pos, .28); this.state = 'return'; this.path = null; this.t = 0; for (const k in this.jerk) this.jerk[k].set(0, 0, 0); this.once = null; this.cur = null; this.play(this.idle(), 0); this.prev = null;
   }
   getUp() { // fold the ragdoll pose into a kneel, then stand
@@ -244,6 +244,7 @@ export class NPC {
   talkTo() { if (this.game.net.guest) return this.ask('talkTo'); if (this.state === 'follow') { this.gesture = 3; this.say('chat', 1); return; } if (this.state !== 'home') return; this.say(this.cfg.bar ? ((this.game.hitBy || this.game.me).drunk > .7 ? 'cutoff' : 'greet') : this.drunk > .6 ? 'drunk' : !this.met ? 'greet' : 'chat', 1); this.met = true; this.gesture = 3; }
   think(dt) {
     const G = this.game; if (G.net.guest) return this.follow(dt); this.who = this.pick(); if (this.foe && this.foe.state !== 'fight') { const won = this.foe.state === 'ko'; this.foe = null; if (this.state === 'fight') { this.state = this.hired > 0 ? 'follow' : 'return'; this.path = null; this.punch = null; if (won) this.say('win', 2); } } const P = this.foe ? this.foe.headPos(new V3()) : this.who.head, dx = P.x - this.pos.x, dz = P.z - this.pos.z, dist = Math.hypot(dx, dz), facing = Math.atan2(dx, dz); this.t += dt; this.cheerT = Math.max(0, (this.cheerT || 0) - dt); this.drunk = Math.max(.1, this.drunk - dt * .0012); this.cool -= dt; let lookW = 0;
+    if (this.cfg.brain) { const r = this.cfg.brain(this, dt, dist, facing); if (r !== undefined) return r; }
     if (this.hired > 0) this.hired -= dt;
     if (this.state === 'follow') {
       const enemy = G.people.find((n) => n.state === 'fight' && !n.foe && n !== this); if (this.boss && (this.boss.out || (!this.boss.me && G.net.players.get(this.boss.pid) !== this.boss))) { this.sendHome(); return 0; } if (enemy) { this.dropGlass(); this.drinking = false; this.foe = enemy; this.state = 'fight'; this.cool = .5; this.path = null; this.say('backup', 3); return 1; }
@@ -285,7 +286,9 @@ export class NPC {
     else { this.play('m_idle_neutral_02', .5); this.turn(dist < 2.6 ? clamp(facing, -1, 1) : 0, dt, 2); this.next -= dt; if (dist < 2 && !this.met) this.talkTo(); }
   }
   update(dt) {
-    const G = this.game, lookW = this.think(dt) || 0, eye = this.foe ? this.foe.headPos(new V3()) : (this.who || G.me).head; if (this.cfg.hire) { const o = W.outside(this.pos); if (o !== this.wasOut) { this.wasOut = o; for (const m of this.meshes) if (o) W.useStreetEnv(m.material); else { m.material.envMap = null; } } } if (this.state !== 'ko') {
+    if (this.state === 'home' && !this.cfg.brain && !this.cfg.player && this.game.nobodyNear(this.pos)) { this.root.visible = this.blob.visible = this.bub.visible = false; this.doze = true; return; } if (this.doze) { this.doze = false; this.root.visible = this.blob.visible = true; }
+    if (this.state !== 'ko') { const G = this.game, dx = this.pos.x - G.head.x, dz = this.pos.z - G.head.z, d = Math.hypot(dx, dz), see = d < 3 || (dx * G.look.x + dz * G.look.z) / d > -.05 * Math.min(1, d / 8) - .02; if (!this.exploded && !(this.cfg.player && this.out)) this.root.visible = see && d < 48; if ((d < 7) !== this.casts) { this.casts = d < 7; for (const m of this.meshes) m.castShadow = this.casts; } } else if (!this.exploded) this.root.visible = true;
+    const G = this.game, lookW = this.think(dt) || 0, eye = this.foe ? this.foe.headPos(new V3()) : (this.who || G.me).head; G.light(this); if (this.state !== 'ko') {
       this.root.position.copy(this.pos); this.root.rotation.y = this.yaw; const wantArm = this.glass && this.glass.visible && (this.cfg.seat ? this.seated || this.drinking : this.armKeep) ? 1 : 0; this.armW = damp(this.armW, wantArm, 5, dt);
       this.sample(dt); this.applyPose(); this.root.updateMatrixWorld(true);
       // jerk springs

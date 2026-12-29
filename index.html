@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Last Round: free VR and browser bar game</title>
-<meta name="claude:search" content="Website for Last Round, a free first-person bar game played in the browser, on a phone or in a VR headset. Shows the bar, the fights, the alley dealer's price list, controls for desktop, headset and phone, and a play button. Rooms for up to four players. Dark brick pub at night with red neon. A game landing page.">
-<meta name="description" content="Last Round is a free first-person bar fight game for your browser, phone or VR headset. Drink with the regulars, brawl, and play online with up to three friends.">
+<title>Last Round: free VR and browser bar fight game</title>
+<meta name="claude:search" content="Website for Last Round, a free first-person bar game played in the browser, on a phone or in a VR headset. Shows the bar, the fights, the alley dealer's price list, the city with its casino, gun shop and police, controls for desktop, headset and phone, and a play button. Rooms for up to four players. Dark brick pub at night with red neon. A game landing page.">
+<meta name="description" content="Last Round is a free first-person bar fight game for your browser, phone or VR headset. Drink, brawl, gamble, dodge the police, and play online with up to three friends.">
 <link rel="canonical" href="https://catosun12-tech.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://catosun12-tech.github.io/">
@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://catosun12-tech.github.io/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0705">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Last Round","url":"https://catosun12-tech.github.io/","image":"https://catosun12-tech.github.io/img/share.jpg","description":"A first-person bar game: drink with the regulars, fight them, black out. Plays in the browser and in VR headsets.","genre":["Simulation","Fighting"],"gamePlatform":["Web browser","WebXR headset"],"playMode":["SinglePlayer","MultiPlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"operatingSystem":"Any","applicationCategory":"Game","contentRating":"Mature: heavy gore, alcohol and fictional drugs","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Last Round","url":"https://catosun12-tech.github.io/","image":"https://catosun12-tech.github.io/img/share.jpg","description":"A first-person bar game: drink with the regulars, fight them, black out, then walk out into a city with a casino, a gun shop and police. Plays in the browser and in VR headsets.","genre":["Simulation","Fighting"],"gamePlatform":["Web browser","WebXR headset"],"playMode":["SinglePlayer","MultiPlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"operatingSystem":"Any","applicationCategory":"Game","contentRating":"Mature: heavy gore, alcohol, fictional drugs and simulated gambling","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%233a0f0b'/><path d='M8 6h13l-1.5 21h-10z' fill='%23e8912a'/><path d='M7.6 5h13.8l-.4 6H8z' fill='%23fff1dc'/></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:ital,wght@1,800&display=swap">
 <style>
@@ -31,7 +31,7 @@ p{margin:0 0 14px;max-width:56ch}a{color:inherit;text-underline-offset:3px}img{d
 header{position:relative;min-height:min(100svh,980px);display:flex;flex-direction:column;justify-content:space-between;background:url(img/street.webp) 38% 40%/cover}
 header::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(24,8,6,.96),rgba(24,8,6,.62) 34%,transparent 62%)}
 header>*{position:relative}
-nav{display:flex;justify-content:flex-end;gap:6px;padding:10px max(5vw,20px)}nav a{min-height:44px;display:grid;place-items:center;padding:0 12px;font-weight:700;text-decoration:none;text-shadow:0 1px 4px #000,0 0 10px #000}nav a:hover{text-decoration:underline}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;padding:10px max(5vw,20px)}nav a{min-height:44px;display:grid;place-items:center;padding:0 12px;font-weight:700;text-decoration:none;text-shadow:0 1px 4px #000,0 0 10px #000}nav a:hover{text-decoration:underline}
 .lead{padding:0 max(5vw,20px) clamp(32px,5vw,64px)}.lead p{font-size:20px}
 .btn{display:inline-grid;place-items:center;min-height:56px;padding:0 30px;border-radius:6px;background:var(--neon);color:#1a0402;font-weight:800;font-size:20px;text-decoration:none}.btn:hover{background:#ff705d}
 .fine{font-size:15px;margin:14px 0 0}
@@ -39,6 +39,7 @@ nav{display:flex;justify-content:flex-end;gap:6px;padding:10px max(5vw,20px)}nav
 @media(min-width:820px){.split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.split.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}.flip img{order:2}}
 .split img{width:100%;border-radius:4px}
 .wide{position:relative;background:url(img/alley.webp) 60% 45%/cover;min-height:clamp(300px,52vw,700px)}
+.wide.town{background-image:url(img/city.webp)}
 .ox{background:var(--ox)}.green{background:var(--green)}
 .menu{display:grid;gap:36px clamp(32px,6vw,96px);margin-top:32px}@media(min-width:760px){.menu{grid-template-columns:1fr 1fr}}
 .menu dl,.keys dl{margin:0}.menu dl div{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:12px 0;border-top:1px solid rgba(251,238,221,.22)}
@@ -51,12 +52,12 @@ footer{font-size:15px}footer p{max-width:80ch}
 </head>
 <body>
 <header>
-  <nav aria-label="Page"><a href="#bar">The bar</a><a href="#alley">The alley</a><a href="#friends">Friends</a><a href="#controls">Controls</a></nav>
+  <nav aria-label="Page"><a href="#bar">The bar</a><a href="#alley">The alley</a><a href="#city">The city</a><a href="#friends">Friends</a><a href="#controls">Controls</a></nav>
   <div class="lead"><div class="in">
     <h1>Last Round</h1>
     <p>Drink with the regulars. Fight them. Drink until the floor comes up to meet you. A first-person bar game for your browser or VR headset, alone or with up to three friends.</p>
     <a class="btn" href="play/">Play free</a>
-    <p class="fine">Nothing to install, about 40 MB to load. For adults: heavy gore, alcohol and made-up drugs.</p>
+    <p class="fine">Nothing to install, about 50 MB to start, plus 18 MB for the city while you play. For adults: heavy gore, alcohol, made-up drugs and gambling with play money.</p>
   </div></div>
 </header>
 
@@ -82,9 +83,26 @@ footer{font-size:15px}footer p{max-width:80ch}
   <div><h2>Roxy has your back</h2><p>She waits by the gate. $40 buys you her company for a while: she'll come in, have a drink, tell you about the bakery she's saving for, and jump in when a fight starts.</p></div>
 </div></section>
 
-<section class="band ox" id="friends"><div class="in split flip">
+<section class="wide town" id="city" role="img" aria-label="A wet city street at night. A tall neon casino sign, parked and passing cars, people on the pavement"></section>
+<section class="band ox"><div class="in split">
+  <img src="img/casino.webp" width="1600" height="900" loading="lazy" alt="Inside the Golden Ace: a croupier behind a roulette table, slot machines along the far wall">
+  <div><h2>Lose it all at the Golden Ace</h2><p>Past the alley gate is a city of nine blocks, with traffic, people walking home and a park. The casino is right across the road.</p><p>Play the slots for $5 or $25, put $10 chips on the roulette table, or take on the blackjack dealer for $20 a hand. It's all play money. Nothing can be bought or cashed out.</p></div>
+</div></section>
+
+<section class="band green"><div class="in">
+  <div class="split flip"><img src="img/guns.webp" width="1600" height="900" loading="lazy" alt="Hank's gun shop, seen over the barrel of an assault rifle, with more weapons hanging on the wall">
+  <div><h2>Hank sells the big stuff</h2><p>Turn right out of the alley and look for the red sign. The guns hang on the wall, the blades and grenades are on the bench, and ammo is free.</p></div></div>
+  <div class="menu" id="hank"></div>
+</div></section>
+
+<section class="band ox"><div class="in split">
+  <img src="img/cops.webp" width="1600" height="900" loading="lazy" alt="Three police officers aim pistols at the player beside a patrol car with its lights on. Blood spots cover the view">
+  <div><h2>Then the police turn up</h2><p>Hurt someone in the street and you get a star. One or two stars and officers come to arrest you. At three they open fire, and more cars arrive.</p><p>Stay out of sight and the stars fade. Get caught and you lose your weapons and half your money.</p></div>
+</div></section>
+
+<section class="band green" id="friends"><div class="in split flip">
   <img src="img/friends.webp" width="1600" height="900" loading="lazy" alt="Another player, named Sam, raising a pint in the middle of the bar while the regulars drink">
-  <div><h2>Bring three friends</h2><p>Open a room from the game's menu and send the link. Up to four of you share the same bar, on any mix of computers, phones and headsets.</p><p>Drink together, take on the regulars together, or settle it between yourselves. The bar runs on the computer of whoever opened the room, so it closes when they leave.</p><a class="btn" href="play/">Open a room</a></div>
+  <div><h2>Bring three friends</h2><p>Open a room from the game's menu and send the link. Up to four of you share the same bar and city, on any mix of computers, phones and headsets.</p><p>Drink together, take on the regulars together, or settle it between yourselves. The bar runs on the computer of whoever opened the room, so it closes when they leave.</p><a class="btn" href="play/">Open a room</a></div>
 </div></section>
 
 <section class="band" id="controls"><div class="in">
@@ -95,7 +113,7 @@ footer{font-size:15px}footer p{max-width:80ch}
 </div></section>
 </main>
 
-<footer class="band ox"><div class="in"><p>People: Microsoft Rocketbox (MIT). Engine: three.js (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas. Sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente. Lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit. Voices made with Kokoro, music with the FluidR3 soundfont.</p><p>Everyone and everything in the bar is fictional.</p></div></footer>
+<footer class="band ox"><div class="in"><p>People: Microsoft Rocketbox (MIT). Engine: three.js (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas. Sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente. Lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit. Cars: "Car Concept" by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0, simplified, repainted and with its badges removed. Voices made with Kokoro, music with the FluidR3 soundfont.</p><p>Everyone and everything in the game is fictional.</p></div></footer>
 
 <script>{
 const rows = (a) => a.map(([n, p, d]) => `<div><dt>${n}</dt><dd class="p">$${p}</dd><dd>${d}</dd></div>`).join('');
@@ -103,9 +121,13 @@ document.getElementById('menu').innerHTML = [
   ['On the crate', [['Velvet', 20, 'Colours swim and the room breathes for a minute.'], ['Static', 20, 'You hit harder and hurt less. Then you crash.'], ['Moss', 20, 'Everybody slows down except you.']]],
   ['On the table', [['Nailed bat', 30, 'Heavy, and not subtle.'], ['Machete', 60, 'Takes off heads, arms and legs.'], ['Pistol', 120, 'Twelve rounds. One to the head is enough.'], ['Sawn-off', 200, 'Two shells. Stand close.']]],
 ].map(([t, a]) => `<div><h3>${t}</h3><dl>${rows(a)}</dl></div>`).join('');
+document.getElementById('hank').innerHTML = [
+  ['On the wall', [['Revolver', 180, 'Six rounds of .44.'], ['Submachine gun', 350, 'Thirty-two rounds in about two seconds.'], ['Pump shotgun', 400, 'Seven shells.'], ['Hunting rifle', 500, 'One shot, any distance.'], ['Assault rifle', 650, 'Hold the trigger down.'], ['Fire axe', 90, 'Heavy, and it cuts.']]],
+  ['On the bench', [['Combat knife', 25, 'Small and fast.'], ['Crowbar', 40, 'A classic.'], ['Grenade', 75, 'Throw it, then run.'], ['Katana', 250, 'Long reach, clean cuts.'], ['Pistol', 120, 'Same as Nico\'s.'], ['Sawn-off', 200, 'Also same as Nico\'s.']]],
+].map(([t, a]) => `<div><h3>${t}</h3><dl>${rows(a)}</dl></div>`).join('');
 document.getElementById('keys').innerHTML = [
-  ['Keyboard and mouse', [['WASD', 'walk, Shift to hurry'], ['E', 'pick up, buy, talk, toast, hire'], ['Left click', 'punch, swing, fire, or hold to drink'], ['Right click', 'block, or throw what you hold'], ['R', 'reload']]],
-  ['VR headset', [['Sticks', 'left walks, right turns'], ['Grip', 'hold things, let go mid-swing to throw'], ['Trigger', 'fire a gun'], ['Glass', 'bring it to your mouth and tip it'], ['Fists', 'swing for real, raise them to block']]],
+  ['Keyboard and mouse', [['WASD', 'walk, Shift to hurry'], ['E', 'pick up, buy, talk, toast, hire, press casino buttons'], ['Left click', 'punch, swing, fire, or hold to drink'],['F', 'throw'], ['Right click', 'block, or throw what you hold'], ['R', 'reload']]],
+  ['VR headset', [['Sticks', 'left walks, click it to run, right turns'], ['Grip', 'hold things, let go mid-swing to throw'], ['Trigger', 'fire a gun, or press a button you point at'], ['A and B', 'A talks, B reloads'], ['Glass', 'bring it to your mouth and tip it'], ['Fists', 'swing for real, raise them to block']]],
   ['Phone', [['Left side', 'drag to walk'], ['Right side', 'drag to look'], ['Use', 'pick up, buy, talk, toast'], ['Hit', 'punch, fire, or hold to drink'], ['Throw', 'throw, or block with empty hands']]],
 ].map(([t, a]) => `<div><h3>${t}</h3><dl>${a.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('');
 }</script>

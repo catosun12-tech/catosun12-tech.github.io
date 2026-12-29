@@ -13,7 +13,7 @@ export function woozy(sh) {
       mvPosition.xyz += k*vec3(sin(mvPosition.y*1.7+uT*1.1),sin(mvPosition.x*1.3+uT*.9),0.)*length(mvPosition.xyz)*.35; gl_Position = projectionMatrix*mvPosition; }`);
 }
 const noLights = (s) => s.replace(/NUM_(DIR|POINT|SPOT|RECT_AREA|HEMI)_LIGHTS/g, '0');
-function patchStatic(m, lm) {
+export function patchStatic(m, lm) {
   m.lightMap = lm; lm.channel = 1; m.lightMapIntensity = 1;
   m.onBeforeCompile = (sh) => {
     woozy(sh);
@@ -46,14 +46,22 @@ export function glassMat(tint = 0xffffff, base = .04) {
 }
 
 export const colliders = []; // AABBs {a:Vector3 min, b:Vector3 max}
-const C = (x0, x1, y0, y1, z0, z1, name = '') => colliders.push({ a: new V3(x0, y0, z0), b: new V3(x1, y1, z1), name });
+export const addCollider = (x0, x1, y0, y1, z0, z1, name = '') => { const c = { a: new V3(x0, y0, z0), b: new V3(x1, y1, z1), name }; colliders.push(c); return c; };
+const C = addCollider;
 export const ROOM = { x: 6, z: 4.5, h: 3.2 };
 export const BAR = { top: 1.085, x0: -4.25, x1: 2.45, z0: -2.85, z1: -2.1 };
 export const T1 = new V3(3.9, .75, -.9), T2 = new V3(-4.6, .75, .6), HT = new V3(.9, 1.08, 2.35), POOL = new V3(-2.7, .8, 2.75);
-export const ALLEY = { x0: -5, x1: 4.5, z1: 8.4 }, DOOR = { x0: -.6, x1: .5, z: 4.585 };
-export const outside = (p) => p.z > 4.6;
+export const ALLEY = { x0: -5, x1: 8, z1: 8.4 }, DOOR = { x0: -.6, x1: .5, z: 4.585 };
+export const outside = (p) => p.z > 4.6 || p.x > 6.3, inCity = (p) => p.x > 8 || (p.x > 6.3 && (p.z < 4.6 || p.z > 8.5));
+export const gate = { open: false, a: 0, L: null, R: null, c: null }; let bounds = null;
+export const movers = []; // boxes that drive around
+// colliders by 4 m square, so a big city costs no more than a small room
+const NS = 4, NX = 50, NZ = 48, NX0 = -12, NZ0 = -88, NONE = []; let cells = null;
+export function rebuildNear() { cells = Array.from({ length: NX * NZ }, () => []); for (const c of colliders) { const i0 = Math.floor((c.a.x - .7 - NX0) / NS), i1 = Math.floor((c.b.x + .7 - NX0) / NS), j0 = Math.floor((c.a.z - .7 - NZ0) / NS), j1 = Math.floor((c.b.z + .7 - NZ0) / NS); for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) cells[j * NX + i].push(c); } }
+export const near = (p) => { const i = Math.floor((p.x - NX0) / NS), j = Math.floor((p.z - NZ0) / NS); return i < 0 || j < 0 || i >= NX || j >= NZ ? NONE : cells[j * NX + i]; };
 let doorC;
 function buildColliders() {
+  C(6, 8, 0, 9, 4.45, 4.72, 'wall'); C(-5.6, 8, 0, 9, 8.4, 9, 'back'); C(-5.6, -5, 0, 9, 4.6, 9, 'back'); gate.c = C(4.52, 4.68, 0, 2.6, 4.6, 8.5, 'gate'); C(4.6, 6.44, 0, 2.4, 4.72, 4.80, 'leaf'); C(4.6, 6.44, 0, 2.4, 8.32, 8.4, 'leaf');
   C(-6, DOOR.x0, 0, 5, 4.45, 4.72, 'wall'); C(DOOR.x1, 6, 0, 5, 4.45, 4.72, 'wall'); C(DOOR.x0, DOOR.x1, 2.25, 5, 4.45, 4.72, 'wall');
   C(DOOR.x0, DOOR.x1, 0, 2.25, 4.55, 4.62, 'door'); doorC = colliders.at(-1);
   C(-.98, -.26, 0, .842, 7.59, 8.13, 'crate'); C(-3.06, -2.44, 0, .42, 7.79, 8.31, 'crate'); C(-3.6, -3.06, 0, .32, 7.85, 8.3, 'box'); C(1.31, 3.29, 0, 1.24, 7.36, 8.34, 'dumpster'); C(-4.4, -2.6, 0, .785, 4.92, 5.42, 'table'); C(.5, 1.31, 0, .45, 7.7, 8.4, 'bags'); C(3.29, 3.9, 0, .45, 7.7, 8.4, 'bags'); C(-5, -3.8, 0, .45, 7.1, 8.4, 'bags');
@@ -68,16 +76,29 @@ function buildColliders() {
 export const seat = (t, a) => ({ x: t.x + .68 * Math.cos(a), z: t.z - .68 * Math.sin(a), yaw: Math.atan2(-Math.cos(a), Math.sin(a)) });
 
 // ---- path finding on a coarse grid
-const G = .25, GW = 48, GH = 54; let grid;
+const G = .25, GW = 56, GH = 54; let grid;
 function buildGrid() {
   grid = new Uint8Array(GW * GH);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const x = -6 + (i + .5) * G, z = -4.5 + (j + .5) * G, r = .24;
     if (z < 4.5 ? Math.abs(x) > 5.65 || z < -4.15 : x < ALLEY.x0 + .35 || x > ALLEY.x1 - .35 || z > ALLEY.z1 - .35) { grid[j * GW + i] = 1; continue; }
-    for (const c of colliders) if (c.name !== 'door' && c.a.y < 1.5 && x > c.a.x - r && x < c.b.x + r && z > c.a.z - r && z < c.b.z + r) { grid[j * GW + i] = 1; break; }
+    for (const c of colliders) if (c.name !== 'door' && c.name !== 'gate' && c.a.y < 1.5 && x > c.a.x - r && x < c.b.x + r && z > c.a.z - r && z < c.b.z + r) { grid[j * GW + i] = 1; break; }
   }
 }
-export function findPath(from, to) {
+let cg = null, CGW = 0, CGH = 0, CX = 0, CZ = 0;
+export function buildCityGrid(b) { bounds = b; CX = b.x0; CZ = b.z0; CGW = Math.ceil(b.x1 - b.x0); CGH = Math.ceil(b.z1 - b.z0); cg = new Uint8Array(CGW * CGH); const p = new V3(); for (let j = 0; j < CGH; j++) for (let i = 0; i < CGW; i++) { p.set(CX + i + .5, 0, CZ + j + .5); for (const c of near(p)) if (c.a.y < 1.5 && p.x > c.a.x - .24 && p.x < c.b.x + .24 && p.z > c.a.z - .24 && p.z < c.b.z + .24) { cg[j * CGW + i] = 1; break; } } }
+// nothing solid between two points on the floor (h: at this height)
+export function clear(a, b, r = .26, h = 0) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / .4), p = new V3(); for (let k = 0; k <= n; k++) { p.set(a.x + dx * k / (n || 1), h, a.z + dz * k / (n || 1)); for (const c of near(p)) if (c.name !== 'door' && c.a.y < Math.max(1.5, h) && c.b.y > h && p.x > c.a.x - r && p.x < c.b.x + r && p.z > c.a.z - r && p.z < c.b.z + r) return false; } return true; }
+function cityPath(from, to) {
+  if (clear(from, to)) return [to.clone()]; const at = (p) => [Math.min(CGW - 1, Math.max(0, Math.floor(p.x - CX))), Math.min(CGH - 1, Math.max(0, Math.floor(p.z - CZ)))], near1 = ([i, j]) => { for (let r = 0; r < 9; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, y = j + b; if (Math.max(Math.abs(a), Math.abs(b)) === r && x >= 0 && y >= 0 && x < CGW && y < CGH && !cg[y * CGW + x]) return y * CGW + x; } return j * CGW + i; };
+  const s = near1(at(from)), g = near1(at(to)), prev = new Int32Array(CGW * CGH).fill(-1), q = [s]; prev[s] = s;
+  for (let h = 0; h < q.length && prev[g] < 0; h++) { const c = q[h], i = c % CGW, j = c / CGW | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = i + a, y = j + b, n = y * CGW + x; if (x < 0 || y < 0 || x >= CGW || y >= CGH || cg[n] || prev[n] >= 0 || (a && b && (cg[j * CGW + x] || cg[y * CGW + i]))) continue; prev[n] = c; q.push(n); } }
+  if (prev[g] < 0) return [to.clone()]; const p = [to.clone()]; for (let c = g; c !== s; c = prev[c]) p.push(new V3(CX + c % CGW + .5, 0, CZ + (c / CGW | 0) + .5)); p.reverse();
+  const out = []; let a = from; for (let k = 0; k < p.length;) { let m = k; while (m + 1 < p.length && m - k < 40 && clear(a, p[m + 1])) m++; out.push(p[m]); a = p[m]; k = m + 1; } return out; // pull the string tight
+}
+const GATE = [new V3(7.4, 0, 6.56), new V3(8.8, 0, 6.56)];
+export function findPath(from, to) { const a = inCity(from), b = inCity(to); if (!cg || (!a && !b)) return localPath(from, to); if (a && b) return cityPath(from, to); return a ? [...cityPath(from, GATE[1]), ...localPath(GATE[0], to)] : [...localPath(from, GATE[0]), ...cityPath(GATE[1], to)]; }
+function localPath(from, to) {
   const cell = (p) => [Math.min(GW - 1, Math.max(0, Math.floor((p.x + 6) / G))), Math.min(GH - 1, Math.max(0, Math.floor((p.z + 4.5) / G)))];
   const near = ([i, j]) => { for (let r = 0; r < 8; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < GW && y < GH && !grid[y * GW + x]) return y * GW + x; } return j * GW + i; };
   const s = near(cell(from)), g = near(cell(to)), prev = new Int32Array(GW * GH).fill(-1), q = [s]; prev[s] = s;
@@ -93,11 +114,18 @@ export function findPath(from, to) {
   p.reverse(); const out = []; for (let k = 0; k < p.length; k++) if (k % 3 === 2 || k === p.length - 1) out.push(p[k]);
   return out;
 }
+// where a ray stops: { t, n }
+const rayBox = (o, d, c) => { let t0 = 0, t1 = 1e9, ax = null; for (const k of ['x', 'y', 'z']) { if (Math.abs(d[k]) < 1e-9) { if (o[k] < c.a[k] || o[k] > c.b[k]) return null; continue; } let a = (c.a[k] - o[k]) / d[k], b = (c.b[k] - o[k]) / d[k]; if (a > b) [a, b] = [b, a]; if (a > t0) { t0 = a; ax = k; } if (b < t1) t1 = b; if (t0 > t1) return null; } return ax ? [t0, ax] : null; };
+export function rayWorld(o, d, max = 150) {
+  let t = max, n = null; const wall = (s, k) => { if (s > 0 && s < t) { t = s; n = new V3(); n[k] = -Math.sign(d[k]); } }; if (d.y < 0) wall(-o.y / d.y, 'y');
+  if (!outside(o)) { if (d.x) wall(((d.x > 0 ? ROOM.x : -ROOM.x) - o.x) / d.x, 'x'); if (d.z < 0) wall((-ROOM.z - o.z) / d.z, 'z'); if (d.y > 0) wall((ROOM.h - o.y) / d.y, 'y'); }
+  for (const L of [colliders, movers]) for (const c of L) { const r = rayBox(o, d, c); if (r && r[0] < t && c.name !== 'glass') { t = r[0]; n = new V3(); n[r[1]] = -Math.sign(d[r[1]]); if (/leg|stool|chair|bags|rope/.test(c.name)) n = null; } } return { t, n };
+}
 export function pushOut(p, r) { // keep a circle on the floor out of furniture and walls
-  for (const c of colliders) {
-    if (c.a.y > 1.5 || c.name === 'door' || c.name === 'stool' || c.name === 'chair') continue;
+  for (const L of [near(p), movers]) for (const c of L) {
+    if (c.a.y > 1.5 || c.b.y < 0 || c.name === 'door' || c.name === 'stool' || c.name === 'chair') continue;
     const x = Math.max(c.a.x, Math.min(p.x, c.b.x)), z = Math.max(c.a.z, Math.min(p.z, c.b.z)), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz);
-    if (d >= r) continue;
+    if (!(d < r)) continue;
     if (d > 1e-4) { p.x = x + dx / d * r; p.z = z + dz / d * r; } else {
       const e = [[p.x - c.a.x, -1, 0], [c.b.x - p.x, 1, 0], [p.z - c.a.z, 0, -1], [c.b.z - p.z, 0, 1]].sort((a, b) => a[0] - b[0])[0]; p.x += e[1] * (e[0] + r); p.z += e[2] * (e[0] + r);
     }
@@ -105,7 +133,8 @@ export function pushOut(p, r) { // keep a circle on the floor out of furniture a
   keepIn(p, r + .05);
 }
 export function keepIn(p, r) { // outer walls of whichever side of the front door p is on
-  if (outside(p)) { p.x = Math.max(ALLEY.x0 + r, Math.min(ALLEY.x1 - r, p.x)); p.z = Math.min(ALLEY.z1 - r, p.z); } else { p.x = Math.max(-ROOM.x + r, Math.min(ROOM.x - r, p.x)); p.z = Math.max(-ROOM.z + r, p.z); }
+  if (inCity(p)) { if (bounds) { p.x = Math.min(bounds.x1 - r, p.x); p.z = Math.max(bounds.z0 + r, Math.min(bounds.z1 - r, p.z)); } return p; }
+  if (outside(p)) { p.x = Math.max(ALLEY.x0 + r, p.x); if (!gate.open) p.x = Math.min(4.5 - r, p.x); p.z = Math.min(ALLEY.z1 - r, p.z); } else { p.x = Math.max(-ROOM.x + r, Math.min(ROOM.x - r, p.x)); p.z = Math.max(-ROOM.z + r, p.z); }
   return p;
 }
 
@@ -150,7 +179,7 @@ export const useStreetEnv = (m) => { m.envMap = street.env; m.envMapRotation.set
 function makeStreet(scene, root) {
   const g = street.group = new THREE.Group(), door = root.getObjectByName('door'); scene.add(g); scene.add(door); g.add(root); street.door = door; door.matrixAutoUpdate = true;
   const N = 900, p = new Float32Array(N * 6), e = new Float32Array(N * 2); // rain streaks; the awning keeps Nico dry
-  for (let i = 0; i < N; i++) { let x, z; do { x = ALLEY.x0 + Math.random() * 9.5; z = 4.85 + Math.random() * 3.5; } while (x > -2.5 && x < .1 && z > 7); const y = Math.random() * 5.5; p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; }
+  for (let i = 0; i < N; i++) { let x, z; do { x = ALLEY.x0 + Math.random() * 13; z = 4.85 + Math.random() * 3.5; } while (x > -2.5 && x < .1 && z > 7); const y = Math.random() * 5.5; p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; }
   const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(p, 3)); b.setAttribute('e', new THREE.BufferAttribute(e, 1));
   street.rain = new THREE.LineSegments(b, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } }, vertexShader: 'attribute float e;uniform float t;varying float a;void main(){vec3 p=position;p.y=mod(p.y-t*7.5,5.5)+e*.26;a=1.-e;vec4 v=modelViewMatrix*vec4(p,1.);a*=smoothstep(.3,1.2,-v.z);gl_Position=projectionMatrix*v;}', fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(.62,.66,.75,a*.13);}' }));
   street.rain.frustumCulled = false; g.add(street.rain);
@@ -160,14 +189,22 @@ export function tickStreet(dt, game) {
   if (who && s.a < .02) { s.dir = outside(who) ? 1 : -1; } // swings away from whoever pushes it
   const to = who ? 1 : 0, was = s.a; s.a += (to - s.a) * (1 - Math.exp(-(to ? 5 : 3) * dt)); if (Math.abs(to - s.a) < .004) s.a = to; s.door.rotation.y = s.dir * 1.6 * s.a;
   const shut = s.a < .06; doorC.a.y = shut ? 0 : 50; doorC.b.y = shut ? 2.25 : 51;
-  const out = outside(game.head); s.group.visible = out || s.a > 0; s.rain.material.uniforms.t.value += dt; s.k += ((out ? 1 : s.a * .35) - s.k) * (1 - Math.exp(-4 * dt)); return was === 0 && s.a > 0;
+  const out = outside(game.head); s.group.visible = (out || s.a > 0) && game.head.x < 40; if (bar) bar.visible = !inCity(game.head); if (gate.L) { gate.a += ((gate.open ? 1 : 0) - gate.a) * (1 - Math.exp(-1.6 * dt)); gate.L.rotation.y = gate.a * Math.PI / 2; gate.R.rotation.y = -gate.a * Math.PI / 2; } if (gate.c) { gate.c.a.y = gate.open ? 50 : 0; gate.c.b.y = gate.open ? 51 : 2.6; } s.rain.material.uniforms.t.value += dt; s.k += ((out ? 1 : s.a * .35) - s.k) * (1 - Math.exp(-4 * dt)); return was === 0 && s.a > 0;
 }
 
+// the iron gate at the end of the alley is part of the baked mesh: cut it out and hang it on two hinges
+function hangGate(root) {
+  root.traverse((o) => { if (o.isMesh && o.material.name === 'street') o.visible = false; });
+  let iron = null; root.traverse((o) => { if (o.isMesh && o.material.name === 'iron') iron = o; }); if (!iron) return; const g = iron.geometry, p = g.attributes.position, ix = g.index.array, keep = [], cut = { L: [], R: [] }, c = new V3(), q = new V3();
+  for (let t = 0; t < ix.length; t += 3) { c.set(0, 0, 0); for (let k = 0; k < 3; k++) c.add(q.fromBufferAttribute(p, ix[t + k]).applyMatrix4(iron.matrixWorld)); c.multiplyScalar(1 / 3); if (c.x > 4.5 && c.x < 4.75 && c.y < 3.2 && c.z > 4.6 && c.z < 8.5) { const z = [0, 1, 2].map((k) => q.fromBufferAttribute(p, ix[t + k]).applyMatrix4(iron.matrixWorld).z), long = Math.max(...z) - Math.min(...z) > 1; for (const s of long ? ['L', 'R'] : [c.z < 6.56 ? 'L' : 'R']) cut[s].push(ix[t], ix[t + 1], ix[t + 2]); } else keep.push(ix[t], ix[t + 1], ix[t + 2]); }
+  for (const s of ['L', 'R']) { const h = new THREE.Group(), z = s === 'L' ? 4.78 : 8.34, gg = g.clone(); gg.setIndex(cut[s]); gg.applyMatrix4(iron.matrixWorld); { const gp = gg.attributes.position = gg.attributes.position.clone(); for (const i of cut[s]) { const zz = gp.getZ(i); gp.setZ(i, s === 'L' ? Math.min(zz, 6.55) : Math.max(zz, 6.57)); } } gg.translate(-4.6, 0, -z); h.position.set(4.6, 0, z); const m = new THREE.Mesh(gg, iron.material); m.frustumCulled = false; h.add(m); street.group.add(h); gate[s] = h; } const kg = g.clone(); kg.setIndex(keep); iron.geometry = kg;
+}
+let bar = null; export let lights = [], shadowPlane = null;
 export async function loadWorld(scene, renderer, onBytes) {
   const gl = new GLTFLoader(), tl = new THREE.TextureLoader();
   const load = (u) => new Promise((ok, no) => gl.load(u, ok, (e) => onBytes(u, e.loaded), no));
   const tex = (u) => tl.loadAsync(u);
-  const [bar, hdr, lmS, lmF, meta, labels, alley, hdrA, lmA] = await Promise.all([load('data/bar.glb'), new RGBELoader().loadAsync('data/env.hdr', (e) => onBytes('env', e.loaded)), tex('data/lm_shell.webp'), tex('data/lm_furn.webp'), fetch('data/lm.json').then((r) => r.json()), tex('data/labels.jpg'),
+  const [room, hdr, lmS, lmF, meta, labels, alley, hdrA, lmA] = await Promise.all([load('data/bar.glb'), new RGBELoader().loadAsync('data/env.hdr', (e) => onBytes('env', e.loaded)), tex('data/lm_shell.webp'), tex('data/lm_furn.webp'), fetch('data/lm.json').then((r) => r.json()), tex('data/labels.jpg'),
     load('data/alley.glb'), new RGBELoader().loadAsync('data/env_alley.hdr'), tex('data/lm_alley.webp')]);
   hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; hdrA.mapping = THREE.EquirectangularReflectionMapping; street.env = pm.fromEquirectangular(hdrA).texture; pm.dispose(); hdr.dispose(); hdrA.dispose();
   // the panorama was shot down the bar (-Z in the game); three.js expects +X at the centre of the image
@@ -192,18 +229,18 @@ export async function loadWorld(scene, renderer, onBytes) {
     }
     o.material = m; o.matrixAutoUpdate = false;
   }); };
-  dress(bar.scene); dress(alley.scene); scene.add(bar.scene); makeStreet(scene, alley.scene); buildColliders(); buildGrid(); shelves(scene, labels);
-  const dot = softDot(), halos = glow(scene, dot);
+  const scn = scene; bar = new THREE.Group(); scn.add(bar); dress(room.scene); dress(alley.scene); bar.add(room.scene); makeStreet(scn, alley.scene); hangGate(alley.scene); buildColliders(); rebuildNear(); buildGrid(); shelves(bar, labels);
+  const dot = softDot(), halos = glow(bar, dot);
   // lights below only touch people, glasses and bottles; the room itself is baked
-  const pl = (x, y, z, c, i, d) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); scene.add(l); return l; };
+  const pl = (x, y, z, c, i, d) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); scene.add(l); lights.push(l); l.userData = { p: l.position.clone(), c: l.color.clone(), i, d }; return l; };
   pl(-2.6, 1.95, -2.45, 0xffa968, 3.4, 6); pl(.8, 1.95, -2.45, 0xffa968, 3.4, 6); pl(3.9, 1.93, -.9, 0xffa968, 2.6, 4); pl(-4.4, 1.93, .9, 0xffa968, 2.6, 4.5); pl(5.2, 2.2, 2.9, 0xff2010, 1.6, 5);
   pl(-1.0, 2.05, 7.75, 0xffa968, 4.2, 5); pl(2.2, 2.5, 6.2, 0xff9a5c, 2.6, 5);
   const key = new THREE.SpotLight(0xffb27a, 26, 9, .98, .7, 2); key.position.set(.2, 3.1, -.7); key.target.position.set(0, 0, .5); scene.add(key, key.target);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.camera.near = .5; key.shadow.camera.far = 6; key.shadow.radius = 5;
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(11.9, 8.9), new THREE.ShadowMaterial({ opacity: .5, depthWrite: false })); fl.rotation.x = -Math.PI / 2; fl.position.y = .004; fl.receiveShadow = true; fl.material.onBeforeCompile = woozy; scene.add(fl);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(11.9, 8.9), new THREE.ShadowMaterial({ opacity: .5, depthWrite: false })); fl.rotation.x = -Math.PI / 2; fl.position.y = .004; fl.receiveShadow = true; fl.material.onBeforeCompile = woozy; scene.add(fl); shadowPlane = fl;
   // pool balls
   const cols = [0xf4ecd8, 0xe8b10a, 0x12309c, 0xc0170f, 0x3c1470, 0xe05a0a, 0x0b5c2a, 0x6e1010, 0x0a0a0a, 0xe8b10a, 0x12309c, 0xc0170f], bm = new THREE.MeshStandardMaterial({ roughness: .08 }); bm.onBeforeCompile = woozy;
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(.0286, 24, 16), bm, cols.length), MM = new THREE.Matrix4(); let s = 9; const rn = () => (s = s * 16807 % 2147483647) / 2147483647;
-  cols.forEach((c, i) => { balls.setMatrixAt(i, MM.setPosition(POOL.x - .9 + rn() * 1.8, .8236, POOL.z - .42 + rn() * .84)); balls.setColorAt(i, new THREE.Color(c)); }); scene.add(balls);
+  cols.forEach((c, i) => { balls.setMatrixAt(i, MM.setPosition(POOL.x - .9 + rn() * 1.8, .8236, POOL.z - .42 + rn() * .84)); balls.setColorAt(i, new THREE.Color(c)); }); bar.add(balls);
   return { halos, dot, key, labels };
 }

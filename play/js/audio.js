@@ -4,6 +4,9 @@ export const listener = new THREE.AudioListener();
 const ctx = listener.context, buf = {}, voiceBuf = {};
 let voices = null, blob = null, busFilter, music, crowd, rain, drag = 0, ready = false;
 const SFX = ['clink0','clink1','clink2','smash0','smash1','punch0','punch1','punch2','punch3','whoosh','thud','gulp0','gulp1','gulp2','pour','set','step0','step1','step2','hic','burp','heart','door','splat','crack','pistol','shotgun','dry','reload','chop','gib'];
+const MORE = ['revolver','smg','rifle','hunter','pump','boom','siren','reel','win','lose','card','chip','press','ball'];
+let hum = null;
+export async function loadMore() { await Promise.all(MORE.concat('traffic').map(async (n) => { buf[n] = await ctx.decodeAudioData(await get(`audio/${n}.mp3`)); })); }
 const get = (u) => fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.arrayBuffer(); });
 
 export async function loadAudio() {
@@ -26,7 +29,11 @@ export function startAmbience(scene) {
   rain = new THREE.Audio(listener); rain.setBuffer(buf.rain); rain.setLoop(true); rain.setVolume(.02); rain.play();
 }
 // 0 = in the bar, 1 = out in the alley with the door shut
-export function setOutside(k) { if (!music) return; music.setVolume(.55 * (1 - .8 * k)); crowd.setVolume(.20 * (1 - .9 * k)); rain.setVolume(.02 + .30 * k); }
+// city: how far out into the streets you are; indoors: 1 in the casino, .4 in the shop
+export function setOutside(k, cityK = 0, hall = 0) {
+  if (!music) return; music.setVolume(.55 * (1 - .8 * k) * (1 - cityK)); crowd.setVolume(.20 * (1 - .9 * k) + .16 * (hall === 1 ? 1 : 0)); rain.setVolume((.02 + .30 * k) * (hall ? .12 : 1));
+  if (!hum && buf.traffic) { hum = new THREE.Audio(listener); hum.setBuffer(buf.traffic); hum.setLoop(true); hum.setVolume(0); hum.play(); } if (hum) hum.setVolume(.42 * cityK * (hall ? .1 : 1));
+}
 export function setDrag(k) { drag = k; }
 // drunk 0..1.2 muffles the world and drags the jukebox down in pitch
 export function setDrunkAudio(d, t) {

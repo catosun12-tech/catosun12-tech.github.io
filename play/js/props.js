@@ -108,7 +108,7 @@ export class Bits {
     this.m.instanceColor.needsUpdate = true;
   }
   tick(dt) {
-    const b = W.colliders[0];
+    const b = W.colliders.find((c) => c.name === 'bar');
     this.p.forEach((p, i) => {
       if (p.life > 0) {
         p.life -= dt; if (p.life <= 0) p.s = 0;
@@ -137,7 +137,7 @@ export function stepProp(d, dt, game) {
     let nrm = null, sup = 0;
     if (c0.y - half < 0) nrm = UP;
     const in_ = W.keepIn(v.copy(c0), .07), ex = in_.x - c0.x, ez = in_.z - c0.z; if (ex) { nrm = new V3(Math.sign(ex), 0, 0); d.position.x += ex; } if (ez) { nrm = new V3(0, 0, Math.sign(ez)); d.position.z += ez; }
-    if (!nrm) for (const c of W.colliders) {
+    if (!nrm) for (const c of W.near(c0)) {
       if (!(c0.x > c.a.x - r && c0.x < c.b.x + r && c0.z > c.a.z - r && c0.z < c.b.z + r && c0.y - half < c.b.y && c0.y + half > c.a.y)) continue;
       const pen = c.b.y - (c0.y - half);
       if (pen < .09 + Math.max(0, -d.vel.y) * h * 2) { nrm = UP; sup = c.b.y; }

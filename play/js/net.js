@@ -5,7 +5,7 @@ import * as A from './audio.js';
 import { loadAvatar, LOOKS } from './avatar.js';
 import { Weapon } from './weapons.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 1000, va = (v) => [r3(v.x), r3(v.y), r3(v.z)], qa = (q) => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], av = (a) => new V3(a[0], a[1], a[2]);
-export const MAX = 4, PROTO = 1;
+export const MAX = 4, PROTO = 2;
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', te = new TextEncoder(), td = new TextDecoder();
@@ -58,7 +58,7 @@ export class Net {
   // an event everybody should see; guests send it to the host, who passes it on
   ev(m) { if (!this.on) return; if (this.host) this.all(m); else for (const p of this.peers.values()) this.tx(p, m); }
   to(who, m) { for (const p of this.peers.values()) if (p.ok && p.id === who.pid) this.tx(p, m); }
-  hurt(who, w, dir, at, bn) { const m = { k: 'ph', to: who.pid, by: -1, bn, d: dir.toArray(), w, z: 'head', a: at.toArray(), g: false }; this.to(who, m); this.all({ ...m, fx: 1 }, who.pid); this.fx(m); }
+  hurt(who, w, dir, at, bn, gun) { const m = { k: 'ph', to: who.pid, by: -1, bn, d: dir.toArray(), w, z: gun ? 'body' : 'head', a: at.toArray(), g: !!gun, wp: gun ? { kind: gun, part: 'torso' } : undefined }; this.to(who, m); this.all({ ...m, fx: 1 }, who.pid); this.fx(m); }
   gone(p) {
     if (p.dead) return; p.dead = true; clearTimeout(p.timer); this.peers.delete(p.uid); try { p.pc.close(); } catch (e) { /* closed */ }
     if (this.host) { if (p.ok) { this.leave(p.id); this.all({ k: 'bye', id: p.id }); } return; } this.busy = false;
@@ -83,14 +83,15 @@ export class Net {
   hands(D) { const o = {}; for (const s of ['L', 'R']) { const h = D[s]; o[s] = [...va(h.pos), ...qa(h.quat), r2(h.curl === undefined ? h.cur : h.curl), r2(h.show_), h.item ? h.item.nid : 0, h.item ? r2(h.item.level) : 0]; } return o; }
   mine() { const g = this.game, m = g.mine(); return { i: this.id, h: va(g.head), y: r3(m.yaw), t: r3(m.pitch), d: r2(m.drunk), z: m.idle ? 1 : 0, hp: Math.round(m.hp), o: g.out ? g.lastHurt : 0, w: m.moss, H: this.hands(m.D), P: g.props.filter((d) => d.own === this.id && !d.held && !d.asleep).slice(0, 12).map((d) => [d.nid, ...va(d.position), ...qa(d.quaternion), r2(d.level)]) }; }
   person(n) {
-    const e = n.foe ? 'n' + this.game.people.indexOf(n.foe) : n.who && !n.who.me ? 'p' + n.who.pid : 'p' + this.id, o = { s: n.state, x: r3(n.pos.x), z: r3(n.pos.z), y: r3(n.yaw), c: n.cur, v: r2(n.speed || 1), h: Math.round(n.hp), e, d: r2(n.drunk), g: n.glass ? (n.glass.visible ? r2(n.glass.level) : -1) : -2, a: n.arm, k: n.armKeep ? 1 : 0, dr: n.drinking ? 1 : 0, ch: r2(n.cheerT || 0) };
+    if (n.gone) return { s: 'off' };
+    const e = n.foe ? 'n' + this.game.people.indexOf(n.foe) : n.who && !n.who.me ? 'p' + n.who.pid : 'p' + this.id, o = { s: n.state, x: r3(n.pos.x), z: r3(n.pos.z), y: r3(n.yaw), c: n.cur, v: r2(n.speed || 1), h: Math.round(n.hp), e, d: r2(n.drunk), g: n.glass ? (n.glass.visible ? r2(n.glass.level) : -1) : -2, a: n.arm, k: n.armKeep ? 1 : 0, dr: n.drinking ? 1 : 0, ch: r2(n.cheerT || 0) }; if (n.draw) o.dw = 1;
     if (n.punch) o.p = [n.punch.s, n.punch.hook ? 1 : 0, n.punch.n]; if (n.rag) { o.r = n.rag.p.flatMap((p) => va(p.x).map(r2)); o.kd = n.koDir; } if (n.dead) o.D = [n.exploded ? 1 : 0, ...Object.entries(n.cut).map(([k, x]) => k + (x === 2 ? '!' : ''))]; return o;
   }
   tick(dt) {
     if (!this.on) return; this.acc += dt; const late = this.host ? 1 / 15 : 1 / 20; if (this.acc < late) return; this.acc = Math.min(this.acc - late, late); const me = this.mine();
     for (const d of this.game.props) if (d.own === this.id && !d.held) { if (d.asleep && d.moving) this.ev({ ...this.full(d), k: 'pr' }); d.moving = !d.asleep; } else if (d.own === this.id) d.moving = true;
     if (!this.host) { for (const p of this.peers.values()) this.tx(p, { k: 'me', me }, true); return; }
-    const m = { k: 'w', p: [me, ...this.avatars().map((a) => a.net).filter(Boolean)], n: this.game.people.map((n) => this.person(n)) }; this.all(m, null, true);
+    const m = { k: 'w', p: [me, ...this.avatars().map((a) => a.net).filter(Boolean)], n: this.game.people.map((n) => this.person(n)), C: this.game.cars.net(), W: this.game.cars.stars() }; this.all(m, null, true);
   }
   background() { // a hidden tab stops drawing, and this one runs the bar for everybody
     const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)']))); let last = performance.now(); w.onmessage = () => { const t = performance.now(), dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden && this.peers.size && !this.game.presenting()) this.game.step(dt, t / 1000); };
@@ -102,21 +103,21 @@ export class Net {
     if (this.host && !p.ok) { if (m.k !== 'hi') return; const used = new Set([0, ...this.players.keys()]); let id = 1; while (used.has(id)) id++; p.id = id; p.ok = true; clearTimeout(p.timer); const name = String(m.name || 'Somebody').slice(0, 16), look = LOOKS[m.look] ? m.look : 0; this.tx(p, { k: 'wel', id, ps: [{ id: 0, ...this.me }, ...this.avatars().map((a) => ({ id: a.pid, name: a.cfg.name, look: a.look }))], cash: 60 }); for (const d of g.props) this.tx(p, this.full(d)); this.all({ k: 'new', id, name, look }, id); this.join(id, name, look); return; }
     if (!this.host && m.k === 'wel') { p.ok = true; clearTimeout(p.timer); clearTimeout(this.lost); clearInterval(this.kn); this.on = this.guest = true; this.id = m.id; g.clearProps(); for (const n of g.people) n.puppet(); for (const q of m.ps) this.join(q.id, q.name, q.look, true); g.arrive(m.id); for (const l of this.lines) l.close(); this.ui('joined'); return; }
     if (!this.host && !this.on) return;
-    if (m.k === 'w') { for (const s of m.p) this.see(s); m.n.forEach((s, i) => g.people[i] && (g.people[i].net = s)); return; }
+    if (m.k === 'w') { for (const s of m.p) this.see(s); m.n.forEach((s, i) => g.people[i] && (g.people[i].net = s)); if (m.C) g.cars.see(m.C, m.W); return; }
     if (m.k === 'me') { m.me.i = p.id; this.see(m.me); return; }
     if (m.k === 'new') { this.join(m.id, m.name, m.look); return; } if (m.k === 'bye') { this.leave(m.id); return; }
     if (this.host) { const from = this.players.get(p.id); if (!from) return;
       if (m.k === 'hit') { const n = g.people[m.i]; if (!n) return; g.hitBy = from; n.hit(av(m.d), m.w, m.z, av(m.a), m.g, m.wp || undefined, true); g.hitBy = null; this.all({ k: 'gh', i: m.i, d: m.d, w: m.w, z: m.z, a: m.a, g: m.g }, p.id); return; }
       if (m.k === 'act') { const n = g.people[m.i]; if (!n || !['cheers', 'talkTo', 'hire', 'say'].includes(m.a)) return; g.hitBy = from; if (m.a === 'say') n.say(String(m.c), m.p || 0); else n[m.a](); g.hitBy = null; return; }
       if (m.k === 'ph' && m.to !== 0) { const q = [...this.peers.values()].find((x) => x.id === m.to); if (q) this.tx(q, m); this.all({ ...m, fx: 1 }, p.id); this.fx(m); return; }
-      if (['sp', 'pr', 'brk', 'rm', 'sold', 'sh', 'ph'].includes(m.k)) this.all(m, p.id);
+      if (['sp', 'pr', 'brk', 'rm', 'sold', 'sh', 'ph', 'boom'].includes(m.k)) this.all(m, p.id); if (m.k === 'sh' && m.f) g.gunshot(av(m.f), from);
     }
     if (m.k === 'sp' || m.k === 'pr') { const d = this.prop(m.n); if (m.k === 'pr' && (!d || (d.held && !d.held.remote))) return; if (d && d.held) this.let(d); this.put(m); }
     if (m.k === 'brk') { const d = this.prop(m.n); if (d) { this.let(d); this.quiet = true; g.breakProp(d, m.d ? av(m.d) : null); this.quiet = false; } }
     if (m.k === 'rm') { const d = this.prop(m.n); if (d) { this.quiet = true; g.remove(d); this.quiet = false; } }
     if (m.k === 'sold') { const d = this.prop(m.n); if (d) d.sale = false; }
-    if (m.k === 'sh') g.farShot(m);
-    if (m.k === 'gh') { const n = g.people[m.i]; g.gore.hit(n, av(m.d), m.w, m.z, av(m.a), m.g); n.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, av(m.a), .8); }
+    if (m.k === 'sh') g.farShot(m); if (m.k === 'boom') g.boomFx(av(m.p)); if (m.k === 'bust') g.busted(String(m.who), m.s);
+    if (m.k === 'gh' && g.people[m.i]) { const n = g.people[m.i]; g.gore.hit(n, av(m.d), m.w, m.z, av(m.a), m.g); n.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, av(m.a), .8); }
     if (m.k === 'ph') { if (m.to === this.id && !m.fx) g.hurtBy(m); else this.fx(m); }
     if (m.k === 'line') { const n = g.people[m.i]; if (n) n.speak(m.c); }
     if (m.k === 'loot') g.loot(g.people[m.i], m.c); if (m.k === 'tell') g.tell(m.t);

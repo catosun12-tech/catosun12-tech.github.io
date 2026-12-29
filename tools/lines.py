@@ -1,6 +1,7 @@
 CAST={
 'ray':('am_michael',1.0),'dale':('am_onyx',.95),'vince':('am_fenrir',1.05),'marcus':('am_eric',1.0),
-'walt':('bm_lewis',.92),'renee':('af_bella',1.0),'jess':('af_sarah',1.05),'gary':('am_puck',1.05),'nico':('am_liam',1.04),'roxy':('af_nova',1.0)}
+'walt':('bm_lewis',.92),'renee':('af_bella',1.0),'jess':('af_sarah',1.05),'gary':('am_puck',1.05),'nico':('am_liam',1.04),'roxy':('af_nova',1.0),
+'hank':('bm_george',.95),'vic':('am_adam',1.0),'cop':('am_echo',1.05),'copf':('af_kore',1.05),'manx':('am_eric',1.08),'womx':('af_sky',1.05)}
 L={
 'ray':{
  'greet':["Evening. What are you having?","Welcome to the Last Round. Grab a glass, they're on the bar."],
@@ -95,4 +96,43 @@ L={
  'taunt':["I fight in heels! What's your excuse?","Come on, then!"],
  'hurt':["Ow!","Hey!","Ugh!"],
  'win':["And that's how we do it out here."],'peace':["Fine. But you owe me a drink."],'cheers':["Cheers, stranger."],'watch':["Here we go again.","Kick him!"]},
+'hank':{
+ 'greet':["Welcome to Hank's. If it goes bang, I've got it.","Evening. Touch anything you like. You break it, you bought it."],
+ 'chat':["Everything on the walls has a price tag. Pick it up and we'll talk.","The big ones are on the pegs. The sharp ones are on the bench.","No, I will not ask what it's for."],
+ 'sold':["Good eye. Ammunition's included.","Pleasure doing business. Mind the door.","Lovely piece, that. Try not to need it."],
+ 'skint':["That's not enough, friend.","Come back when you've got the money. The casino's just up the road."],
+ 'cheers':["Not on the shop floor, thank you."],
+ 'mad':["In my own shop? In a gun shop?","Oh, that was a very poor decision!"],
+ 'taunt':["You picked the wrong counter!","Come on then!"],
+ 'hurt':["Ow!","Oof!","Agh!"],'win':["And no refunds."],'peace':["Right. We'll say no more about it."],'watch':["Not near the glass!"]},
+'vic':{
+ 'greet':["Good evening. Welcome to the Golden Ace.","Place your bets. The wheel is always spinning."],
+ 'chat':["The house always wins. I'm supposed to say it nicer than that.","Red, black, or a very bad idea on green."],
+ 'spin':["No more bets.","And round she goes."],
+ 'won':["Winner! Well played.","Congratulations. Quit while you're ahead."],
+ 'lost':["The house thanks you.","Better luck next time."],
+ 'cheers':["Not while I'm dealing, thank you."],
+ 'mad':["Security! Security!","Not the suit!"],
+ 'taunt':["You're barred! For life!","I count cards and I break noses!"],
+ 'hurt':["Ow!","Ugh!","Agh!"],'win':["The house always wins."],'peace':["Very well. Place your bets."],'watch':["Please! Not in the casino!"]},
+'cop':{
+ 'greet':["Move along.","Evening. Keep it out of trouble."],'chat':["We've had calls about the bar again. It's always the bar.","I've been on shift since yesterday."],
+ 'halt':["Police! Stop right there!","Hands where I can see them!","Get on the ground! Now!"],
+ 'shoot':["Shots fired! Shots fired!","Suspect is armed! Take them down!"],
+ 'busted':["You're under arrest. You smell like a brewery."],'lostyou':["Suspect lost. Keep looking."],
+ 'mad':["That's assaulting an officer!"],'taunt':["Stop resisting!","Down on the ground!"],'hurt':["Agh!","Ugh!","Officer down!"],'win':["Suspect is down."],'watch':["Break it up!"],'cheers':["Not on duty."],'peace':["Move along."]},
+'copf':{
+ 'greet':["Keep moving, please.","Careful on the road tonight."],'chat':["If you've been drinking, please don't drive. Or run. Or stand near the kerb."],
+ 'halt':["Police! Don't move!","Drop it! Drop it now!"],
+ 'shoot':["Shots fired! Officer needs assistance!","They're armed! Open fire!"],
+ 'busted':["That's it. You're nicked. Sleep it off in a cell."],'lostyou':["I've lost them. Check the alleys."],
+ 'mad':["You just hit a police officer!"],'taunt':["Get down!","Stop resisting!"],'hurt':["Ow!","Agh!","I'm hit!"],'win':["Suspect is down."],'watch':["Hey! Break it up!"],'cheers':["On duty, sorry."],'peace':["Move along."]},
+'manx':{
+ 'greet':["Hey.","Can't stop, sorry.","Terrible weather, huh?"],'chat':["Casino's that way. Don't say I sent you.","I lost my whole paycheck in there. Great carpet, though."],
+ 'panic':["Oh my god! Run!","They've got a gun! Somebody call the cops!","Help! Help!"],
+ 'mad':["Hey! What's your problem?"],'taunt':["Leave me alone!","Back off!"],'hurt':["Ow!","Agh!","Ugh!"],'win':["Stay away from me!"],'watch':["Whoa! Whoa!"],'cheers':["I'm good, thanks."],'peace':["Just leave me alone."]},
+'womx':{
+ 'greet':["Hi.","Sorry, I'm late.","Nice night. If you like rain."],'chat':["There's a gun shop next to a casino. What could go wrong?","Is the Last Round still open? I could use one."],
+ 'panic':["Oh my god! Somebody help!","Run! Run!","Call the police!"],
+ 'mad':["Excuse me? What is wrong with you?"],'taunt':["Get away from me!","I have pepper spray!"],'hurt':["Ow!","Hey!","Ah!"],'win':["Creep!"],'watch':["Oh no. Not again!"],'cheers':["No, thank you."],'peace':["Just go away."]},
 }

@@ -43,7 +43,7 @@ export class Avatar extends NPC {
       this.ik(S, wr, right.multiplyScalar(.6).add(new V3(0, -1, 0)), h.w); this.fist(S, h.curl * h.w); if (h.w > .5) this.handDir(S, ff, uu); h.holder.position.copy(h.pos).add(this.b[`${S}_Hand`].getWorldPosition(new V3()).sub(wr)); h.holder.quaternion.copy(h.quat); h.holder.updateMatrixWorld(true);
     }
     this.mood.smile = this.cheerT > 2 ? .7 : .1; this.face(dt); this.blob.position.set(this.pos.x, .006, this.pos.z); this.blob.scale.setScalar(.95); this.headPos(this.tag.position).y += .27; const d = this.tag.position.distanceTo(G.head), z = clamp(d / 2.6, .7, 2.2); this.tag.scale.set(.5 * z, .094 * z, 1); this.tag.visible = d > .5;
-    const o = W.outside(this.pos); if (o !== this.wasOut) { this.wasOut = o; for (const m of this.meshes) if (o) W.useStreetEnv(m.material); else m.material.envMap = null; }
+    G.light(this);
   }
 }
 export async function loadAvatar(game, id, name, look) { const g = await new GLTFLoader().loadAsync(`data/${LOOKS[look].file}.glb`); return new Avatar(id, name, look, g, game); }
