@@ -7,7 +7,7 @@ A first-person bar game for WebXR headsets, desktop and phones. No build step.
     python3 -m http.server 8000
 
 Open http://localhost:8000. The front page is `index.html` and the game is in `play/`, so the `js/` paths below are inside `play/`. A headset needs an `https://` address (any static host works), then press **Enter VR**.
-Add `?low` to the address to turn off shadows and post effects.
+**Graphics** in the menu goes from Low to High. High adds the street mirrored in wet ground and is the default on a computer; it switches the mirror off by itself if the game runs too slowly. `?low` in the address forces Low.
 
 ## Controls
 
@@ -22,6 +22,11 @@ Add `?low` to the address to turn off shadows and post effects.
 | Run | Shift | click the left stick |
 | Casino buttons | E | press with a fingertip, or point and pull the trigger |
 | Reload | R | B |
+| Steal, rob | Q | X on the left controller |
+| Duck | C | duck |
+| Get in or out of a car | E | A |
+| Drive | WASD, Space for the handbrake | right trigger goes, left trigger brakes, left stick steers, right grip is the handbrake |
+| In a car | V view, H horn, T radio | X horn |
 
 ## The alley
 
@@ -49,6 +54,27 @@ The gate at the end of the alley opens once the city has loaded. Nine blocks, a 
 - **Hank's Guns & Ammo** (right out of the alley): knife $25, crowbar $40, grenade $75, fire axe $90, revolver $180, katana $250, submachine gun $350, pump shotgun $400, hunting rifle $500, assault rifle $650, and Nico's pistol and sawn-off.
 - **Police** (`js/cops.js`): hurting people in the street, shooting or killing raises a wanted level from one to five stars. They arrest you at one or two stars and shoot at three or more. Stars fade while no officer can see you. An arrest costs your weapons and half your money.
 
+## The shops
+
+Twenty-four more, all with a keeper, stock and a till: pawnshop, diner, bakery, pizza place, liquor store, chemist, hardware store, electronics, jeweller, bank, clothes, costumes, sports, toys, books, music, florist, arcade, laundry, tattoo parlour, gym, garage, fireworks and a bail bondsman. Everything on a shelf can be bought, taken, thrown or used: masks, first aid, spray cans, guitars, rockets. Where they are is in `js/sites.js`, what they sell in `js/loot.js`, and the rooms are drawn by `js/stores.js`.
+
+## Crime
+
+All of it is in `js/crimes.js`.
+
+- **Shoplifting**: keepers watch you, then turn away for a few seconds. The hint says who is looking. Throw something to make them look elsewhere. If they see you, they call the police and won't serve you for a few minutes. Six of them hit back.
+- **Hold-ups**: press Q with a weapon in your hand. Shopkeepers empty the till and hit the alarm about seven seconds later. Hank and Gus fight instead.
+- **Pockets**: come from behind, slowly.
+- **The bank**: a drill opens the vault in ten seconds and sets off the alarm. Lock picks take eighteen and are quiet, as long as nobody is looking.
+- **Also**: tills, jewellery cases, cash machines, parking meters, spray paint, and selling on what Nico sold you.
+- **Your bag** holds 14 things. Morty at the pawnshop pays half price. An arrest empties it.
+- **Losing the police**: change your clothes, wash them, put on a mask, respray the car, pay the bondsman, or offer an officer cash at one or two stars.
+- **Honest money**: pizza deliveries, records at the arcade, and the bank keeps savings safe from fines.
+
+## Driving
+
+Every car on the street can be taken: break into a parked one, or stop a moving one and throw the driver out. Cars take damage, smoke, burn and blow up. The police chase in up to four cars. The garage buys stolen cars, resprays them for $60, and sometimes has an order worth $220 extra. Handling and the chase are in `js/drive.js`.
+
 In a headset, money, wins and losses, stars, health, ammo, hints and messages float in front of you (`js/hud.js`).
 
 ## Seven nights
@@ -68,7 +94,7 @@ Finish all four and you move on as soon as you next sleep. Otherwise you lose th
 
 Up to four players. Open **Play with friends** in the menu, press **Open a room** and send the link, or type the six-character code on the other device.
 
-There is no game server. Players find each other through two public MQTT brokers (messages are encrypted with the room code), then connect directly over WebRTC, which means players' devices can see each other's IP addresses. The host's browser runs the people, police and traffic. Money and casino games are each player's own. Some strict networks block direct connections; a TURN server added to `ICE` in `js/net.js` would fix those. Code: `js/net.js` (rooms and syncing), `js/avatar.js` (other players' bodies).
+There is no game server. Players find each other through two public MQTT brokers (messages are encrypted with the room code), then connect directly over WebRTC, which means players' devices can see each other's IP addresses. The host's browser runs the people, police and traffic. You can see each other drive. Money and casino games are each player's own. Some strict networks block direct connections; a TURN server added to `ICE` in `js/net.js` would fix those. Code: `js/net.js` (rooms and syncing), `js/avatar.js` (other players' bodies).
 
 It needs an https page (or localhost) and does not work inside the claude.ai preview, which blocks outside connections.
 
@@ -81,6 +107,7 @@ It needs an https page (or localhost) and does not work inside the claude.ai pre
 
 - Characters and animation: Microsoft Rocketbox, MIT, © 2020 Microsoft (converted, re-posed)
 - three.js, MIT, © 2010-2024 three.js authors
+- meshoptimizer decoder, MIT, © 2016-2022 Arseny Kapoulkine
 - Commercial Refrigerator: Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, based on "Commercial Fridge" by Sean Thomas (https://sketchfab.com/3d-models/commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473), CC BY 4.0
 - Sheen Wood Leather Sofa: Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, original by Fran Calvente, CC0
 - Anisotropy Barn Lamp: Eric Chadwick, © 2023 Wayfair, LLC, CC BY 4.0

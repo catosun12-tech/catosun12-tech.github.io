@@ -24,6 +24,7 @@ export function makeHud(scene) {
     x.textAlign = 'center'; if (s.toast) { x.font = F(46); const L = wrap(s.toast, 800), w = Math.max(...L.map((l) => x.measureText(l).width)) + 72, h = L.length * 54 + 34; pill(W / 2 - w / 2, 300, w, h); x.fillStyle = '#fbf3e6'; L.forEach((l, i) => x.fillText(l, W / 2, 353 + i * 54)); }
     if (s.hint) { x.font = F(40); const L = wrap(s.hint, 780), w = Math.max(...L.map((l) => x.measureText(l).width)) + 64, h = L.length * 48 + 30; pill(W / 2 - w / 2, 730, w, h, .7); x.fillStyle = '#f3dcb8'; L.forEach((l, i) => x.fillText(l, W / 2, 774 + i * 48)); }
     if (s.week) { pill(140, 466, 430, 240, .74); x.textAlign = 'left'; x.fillStyle = '#e9b872'; x.font = F(36, 700); x.fillText(s.week.title, 162, 512, 386); s.week.goals.forEach(([a, b, d], i) => { x.font = F(32); x.textAlign = 'left'; x.fillStyle = d ? '#8fe388' : '#fbf3e6'; x.fillText(a, 162, 560 + i * 41, 262); x.textAlign = 'right'; x.fillText(b, 548, 560 + i * 41, 118); }); }
+    if (s.job || s.bag) { const L = [s.job, s.bag].filter(Boolean); pill(140, 116 - L.length * 38, 330, 26 + L.length * 38, .7); x.textAlign = 'left'; x.fillStyle = '#ffcf7a'; x.font = F(27, 700); L.forEach((l, i) => x.fillText(l, 158, 158 - L.length * 38 + i * 38, 296)); }
     if (s.ammo) { x.textAlign = 'right'; x.font = F(52, 700); const w = x.measureText(s.ammo).width; pill(1140 - w - 28, 640, w + 56, 74); x.fillStyle = '#fbf3e6'; x.fillText(s.ammo, 1140, 695); }
     t.needsUpdate = true;
   }; return m;

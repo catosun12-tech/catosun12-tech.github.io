@@ -1,0 +1,7 @@
+// Phones and standalone headsets have a fraction of a PC's memory: halve the biggest pictures there, and never keep a second copy of geometry that is already on the graphics card.
+export const SMALL = /Quest|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+export async function shrink(...roots) {
+  if (!SMALL) return; const seen = new Set(), jobs = []; for (const r of roots) r.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || seen.has(t.source)) continue; seen.add(t.source); const im = t.image; if (!im || !(im.width > 1024) || !window.createImageBitmap) continue; jobs.push(createImageBitmap(im, { resizeWidth: im.width / 2, resizeHeight: im.height / 2, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then((b) => { t.source.data = b; t.needsUpdate = true; if (im.close) im.close(); }).catch(() => {})); } });
+  await Promise.all(jobs);
+}
+export function release(root) { root.traverse((o) => { const g = o.geometry; if (!g || !o.isMesh) return; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); const f = function () { this.array = null; }; for (const a of [...Object.values(g.attributes), g.index]) if (a) (a.isInterleavedBufferAttribute ? a.data : a).onUploadCallback = f; }); }

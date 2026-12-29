@@ -1,4 +1,5 @@
 // People: clip playback, arm layering, IK punches, hit reactions, ragdoll, brains.
+import { shrink } from './slim.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as W from './world.js';
@@ -287,7 +288,7 @@ export class NPC {
     else { this.play('m_idle_neutral_02', .5); this.turn(dist < 2.6 ? clamp(facing, -1, 1) : 0, dt, 2); this.next -= dt; if (dist < 2 && !this.met) this.talkTo(); }
   }
   update(dt) {
-    if (this.state === 'home' && !this.cfg.brain && !this.cfg.player && this.game.nobodyNear(this.pos)) { this.root.visible = this.blob.visible = this.bub.visible = false; this.doze = true; return; } if (this.doze) { this.doze = false; this.root.visible = this.blob.visible = true; }
+    if (this.state === 'home' && (!this.cfg.brain || this.cfg.shop) && !this.cfg.player && this.game.nobodyNear(this.pos)) { this.root.visible = this.blob.visible = this.bub.visible = false; this.doze = true; return; } if (this.doze) { this.doze = false; this.root.visible = this.blob.visible = true; }
     if (this.state !== 'ko') { const G = this.game, dx = this.pos.x - G.head.x, dz = this.pos.z - G.head.z, d = Math.hypot(dx, dz), see = d < 3 || (dx * G.look.x + dz * G.look.z) / d > -.05 * Math.min(1, d / 8) - .02; if (!this.exploded && !(this.cfg.player && this.out)) this.root.visible = see && d < 48; if ((d < 7) !== this.casts) { this.casts = d < 7; for (const m of this.meshes) m.castShadow = this.casts; } } else if (!this.exploded) this.root.visible = true;
     const G = this.game, lookW = this.think(dt) || 0, eye = this.foe ? this.foe.headPos(new V3()) : (this.who || G.me).head; G.light(this); if (this.state !== 'ko') {
       this.root.position.copy(this.pos); this.root.rotation.y = this.yaw; const wantArm = this.glass && this.glass.visible && (this.cfg.seat ? this.seated || this.drinking : this.armKeep) ? 1 : 0; this.armW = damp(this.armW, wantArm, 5, dt);
@@ -330,6 +331,6 @@ export class NPC {
   }
 }
 export async function loadPeople(game, onBytes) {
-  const l = new GLTFLoader(), g = await Promise.all(CAST.map((c) => new Promise((ok, no) => l.load(`data/${c.file}.glb`, ok, (e) => onBytes(c.file, e.loaded), no))));
+  const l = new GLTFLoader(), g = await Promise.all(CAST.map((c) => new Promise((ok, no) => l.load(`data/${c.file}.glb`, ok, (e) => onBytes(c.file, e.loaded), no)))); await shrink(...g.map((q) => q.scene));
   return CAST.map((c, i) => new NPC(c, g[i], game));
 }

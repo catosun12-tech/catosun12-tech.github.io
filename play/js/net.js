@@ -5,7 +5,7 @@ import * as A from './audio.js';
 import { loadAvatar, LOOKS } from './avatar.js';
 import { Weapon } from './weapons.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 1000, va = (v) => [r3(v.x), r3(v.y), r3(v.z)], qa = (q) => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], av = (a) => new V3(a[0], a[1], a[2]);
-export const MAX = 4, PROTO = 4;
+export const MAX = 4, PROTO = 5;
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', te = new TextEncoder(), td = new TextDecoder();
@@ -29,6 +29,7 @@ class Mqtt {
   close() { clearInterval(this.ping); this.w.onclose = null; this.w.close(); }
 }
 
+const clampN = (x, m) => Math.max(0, Math.min(m, +x || 0));
 export class Net {
   constructor(game, ui) { this.game = game; this.ui = ui; this.on = this.host = this.guest = false; this.id = 0; this.peers = new Map(); this.players = new Map(); this.uid = newCode() + newCode(); this.acc = 0; this.evq = []; this.seen = new Set(); this.nid = 1; }
   async open(code, host, me) {
@@ -81,10 +82,10 @@ export class Net {
 
   // ---- sending
   hands(D) { const o = {}; for (const s of ['L', 'R']) { const h = D[s]; o[s] = [...va(h.pos), ...qa(h.quat), r2(h.curl === undefined ? h.cur : h.curl), r2(h.show_), h.item ? h.item.nid : 0, h.item ? r2(h.item.level) : 0]; } return o; }
-  mine() { const g = this.game, m = g.mine(); return { i: this.id, h: va(g.head), y: r3(m.yaw), t: r3(m.pitch), d: r2(m.drunk), z: m.idle ? 1 : 0, hp: Math.round(m.hp), o: g.out ? g.lastHurt : 0, w: m.moss, H: this.hands(m.D), P: g.props.filter((d) => d.own === this.id && !d.held && !d.asleep).slice(0, 12).map((d) => [d.nid, ...va(d.position), ...qa(d.quaternion), r2(d.level)]) }; }
+  mine() { const g = this.game, m = g.mine(); return { i: this.id, h: va(g.head), y: r3(m.yaw), t: r3(m.pitch), d: r2(m.drunk), z: m.idle ? 1 : 0, hp: Math.round(m.hp), o: g.out ? g.lastHurt : 0, w: m.moss, H: this.hands(m.D), c: m.car || 0, P: g.props.filter((d) => d.own === this.id && !d.held && !d.asleep).slice(0, 12).map((d) => [d.nid, ...va(d.position), ...qa(d.quaternion), r2(d.level)]) }; }
   person(n) {
-    if (n.gone) return { s: 'off' };
-    const e = n.foe ? 'n' + this.game.people.indexOf(n.foe) : n.who && !n.who.me ? 'p' + n.who.pid : 'p' + this.id, o = { s: n.state, x: r3(n.pos.x), z: r3(n.pos.z), y: r3(n.yaw), c: n.cur, v: r2(n.speed || 1), h: Math.round(n.hp), e, d: r2(n.drunk), g: n.glass ? (n.glass.visible ? r2(n.glass.level) : -1) : -2, a: n.arm, k: n.armKeep ? 1 : 0, dr: n.drinking ? 1 : 0, ch: r2(n.cheerT || 0) }; if (n.draw) o.dw = 1;
+    if (n.gone) return { s: 'off' }; if (n.doze && n.cfg.shop) return 0;
+    const e = n.foe ? 'n' + this.game.people.indexOf(n.foe) : n.who && !n.who.me ? 'p' + n.who.pid : 'p' + this.id, o = { s: n.state, x: r3(n.pos.x), z: r3(n.pos.z), y: r3(n.yaw), c: n.cur, v: r2(n.speed || 1), h: Math.round(n.hp), e, d: r2(n.drunk), g: n.glass ? (n.glass.visible ? r2(n.glass.level) : -1) : -2, a: n.arm, k: n.armKeep ? 1 : 0, dr: n.drinking ? 1 : 0, ch: r2(n.cheerT || 0) }; if (n.draw) o.dw = 1; if (n.up > 0) o.up = 1; if (n.sore > 0) o.so = 1;
     if (n.punch) o.p = [n.punch.s, n.punch.hook ? 1 : 0, n.punch.n]; if (n.rag) { o.r = n.rag.p.flatMap((p) => va(p.x).map(r2)); o.kd = n.koDir; } if (n.dead) o.D = [n.exploded ? 1 : 0, ...Object.entries(n.cut).map(([k, x]) => k + (x === 2 ? '!' : ''))]; return o;
   }
   tick(dt) {
@@ -103,20 +104,20 @@ export class Net {
     if (this.host && !p.ok) { if (m.k !== 'hi') return; const used = new Set([0, ...this.players.keys()]); let id = 1; while (used.has(id)) id++; p.id = id; p.ok = true; clearTimeout(p.timer); const name = String(m.name || 'Somebody').slice(0, 16), look = LOOKS[m.look] ? m.look : 0; this.tx(p, { k: 'wel', id, ps: [{ id: 0, ...this.me }, ...this.avatars().map((a) => ({ id: a.pid, name: a.cfg.name, look: a.look }))], cash: 60 }); for (const d of g.props) this.tx(p, this.full(d)); this.all({ k: 'new', id, name, look }, id); this.join(id, name, look); return; }
     if (!this.host && m.k === 'wel') { p.ok = true; clearTimeout(p.timer); clearTimeout(this.lost); clearInterval(this.kn); this.on = this.guest = true; this.id = m.id; g.clearProps(); for (const n of g.people) n.puppet(); for (const q of m.ps) this.join(q.id, q.name, q.look, true); g.arrive(m.id); for (const l of this.lines) l.close(); this.ui('joined'); return; }
     if (!this.host && !this.on) return;
-    if (m.k === 'w') { for (const s of m.p) this.see(s); m.n.forEach((s, i) => g.people[i] && (g.people[i].net = s)); if (m.C) g.cars.see(m.C, m.W); return; }
+    if (m.k === 'w') { for (const s of m.p) this.see(s); m.n.forEach((s, i) => g.people[i] && s && (g.people[i].net = s)); if (m.C) g.cars.see(m.C, m.W); return; }
     if (m.k === 'me') { m.me.i = p.id; this.see(m.me); return; }
     if (m.k === 'new') { this.join(m.id, m.name, m.look); return; } if (m.k === 'bye') { this.leave(m.id); return; }
     if (this.host) { const from = this.players.get(p.id); if (!from) return;
       if (m.k === 'hit') { const n = g.people[m.i]; if (!n) return; g.hitBy = from; n.hit(av(m.d), m.w, m.z, av(m.a), m.g, m.wp || undefined, true); g.hitBy = null; this.all({ k: 'gh', i: m.i, d: m.d, w: m.w, z: m.z, a: m.a, g: m.g }, p.id); return; }
-      if (m.k === 'act') { const n = g.people[m.i]; if (!n || !['cheers', 'talkTo', 'hire', 'say'].includes(m.a)) return; g.hitBy = from; if (m.a === 'say') n.say(String(m.c), m.p || 0); else n[m.a](); g.hitBy = null; return; }
+      if (m.k === 'act') { const n = g.people[m.i]; if (!n || !['cheers', 'talkTo', 'hire', 'say', 'caught', 'surrender', 'bribe', 'carjacked'].includes(m.a)) return; g.hitBy = from; if (m.a === 'say') n.say(String(m.c), m.p || 0); else n[m.a](); g.hitBy = null; return; }
       if (m.k === 'ph' && m.to !== 0) { const q = [...this.peers.values()].find((x) => x.id === m.to); if (q) this.tx(q, m); this.all({ ...m, fx: 1 }, p.id); this.fx(m); return; }
-      if (['sp', 'pr', 'brk', 'rm', 'sold', 'sh', 'ph', 'boom'].includes(m.k)) this.all(m, p.id); if (m.k === 'sh' && m.f) g.gunshot(av(m.f), from);
+      if (['sp', 'pr', 'brk', 'rm', 'sold', 'sh', 'ph', 'boom', 'vault', 'gr', 'fw', 'car'].includes(m.k)) this.all(m, p.id); if (m.k === 'sh' && m.f) g.gunshot(av(m.f), from); if (m.k === 'cr') g.crimeBy(from, clampN(m.c, 3), clampN(m.fl, 5)); if (m.k === 'cool') g.coolBy(from, clampN(m.c, 9));
     }
     if (m.k === 'sp' || m.k === 'pr') { const d = this.prop(m.n); if (m.k === 'pr' && (!d || (d.held && !d.held.remote))) return; if (d && d.held) this.let(d); this.put(m); }
     if (m.k === 'brk') { const d = this.prop(m.n); if (d) { this.let(d); this.quiet = true; g.breakProp(d, m.d ? av(m.d) : null); this.quiet = false; } }
     if (m.k === 'rm') { const d = this.prop(m.n); if (d) { this.quiet = true; g.remove(d); this.quiet = false; } }
     if (m.k === 'sold') { const d = this.prop(m.n); if (d) d.sale = false; }
-    if (m.k === 'sh') g.farShot(m); if (m.k === 'boom') g.boomFx(av(m.p)); if (m.k === 'bust') g.busted(String(m.who), m.s);
+    if (m.k === 'sh') g.farShot(m); if (m.k === 'boom') g.boomFx(av(m.p)); if (m.k === 'vault') g.openVault(true); if (m.k === 'gr') g.tag(av(m.p), av(m.n), m.i | 0); if (m.k === 'fw') g.rocket(av(m.p), av(m.d)); if (m.k === 'car') g.carEvent(m); if (m.k === 'bust') g.busted(String(m.who), m.s);
     if (m.k === 'gh' && g.people[m.i]) { const n = g.people[m.i]; g.gore.hit(n, av(m.d), m.w, m.z, av(m.a), m.g); n.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, av(m.a), .8); }
     if (m.k === 'ph') { if (m.to === this.id && !m.fx) g.hurtBy(m); else this.fx(m); }
     if (m.k === 'line') { const n = g.people[m.i]; if (n) n.speak(m.c); }
@@ -124,7 +125,7 @@ export class Net {
   }
   fx(m) { const a = this.players.get(m.to); if (!a || m.by === this.id) return; const at = av(m.a); this.game.gore.hit(a, av(m.d), m.w, m.z, at, m.g); a.jolt(av(m.d), m.w, m.z); A.play(A.PUNCH, at, .7); }
   see(s) { // another player's latest state
-    if (s.i === this.id) return; const a = this.players.get(s.i); if (!a) return; a.net = s; const g = this.game;
+    if (s.i === this.id) return; const a = this.players.get(s.i); if (!a) return; a.net = s; const g = this.game; if (s.c) g.carSeen(s.c, s.i);
     for (const S of ['L', 'R']) { const h = a.D[S], n = s.H[S][9]; if (h.item && h.item.nid !== n) { const d = h.item; this.let(d); d.own = s.i; d.asleep = true; } if (n && !h.item) { const d = this.prop(n); if (d) { if (d.held && !d.held.remote && this.id < s.i) continue; if (d.held) this.let(d); d.held = h; d.own = s.i; d.sale = false; d.to = null; h.item = d; h.holder.add(d); g.fit(d); } } if (h.item) h.item.level = s.H[S][10]; }
     for (const [n, x, y, z, a0, b, c, w, l] of s.P) { const d = this.prop(n); if (!d || d.held) continue; d.own = s.i; d.asleep = true; d.level = l; d.to = { p: new V3(x, y, z), q: new Q4(a0, b, c, w) }; }
   }

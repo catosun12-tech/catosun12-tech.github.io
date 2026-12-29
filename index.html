@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Last Round: free VR and browser bar fight game</title>
-<meta name="claude:search" content="Website for Last Round, a free first-person bar game played in the browser, on a phone or in a VR headset. Shows the bar, the fights, the alley dealer's price list, the city with its casino, gun shop and police, controls for desktop, headset and phone, and a play button. Rooms for up to four players. Dark brick pub at night with red neon. A game landing page.">
-<meta name="description" content="Last Round is a free first-person bar fight game for your browser, phone or VR headset. Drink, brawl, gamble, dodge the police, and play online with up to three friends.">
+<meta name="claude:search" content="Website for Last Round, a free first-person bar game played in the browser, on a phone or in a VR headset. Shows the bar, the fights, the alley dealer's price list, the city with its casino, 24 shops, stealing, driving and police, controls for desktop, headset and phone, and a play button. Rooms for up to four players. Dark brick pub at night with red neon. A game landing page.">
+<meta name="description" content="Last Round is a free first-person bar fight game for your browser, phone or VR headset. Drink, brawl, gamble, rob shops, steal cars, outrun the police, and play online with up to three friends.">
 <link rel="canonical" href="https://catosun12-tech.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://catosun12-tech.github.io/">
@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://catosun12-tech.github.io/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0705">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Last Round","url":"https://catosun12-tech.github.io/","image":"https://catosun12-tech.github.io/img/share.jpg","description":"A first-person bar game: drink with the regulars, fight them, black out, then walk out into a city with a casino, a gun shop and police. Plays in the browser and in VR headsets.","genre":["Simulation","Fighting"],"gamePlatform":["Web browser","WebXR headset"],"playMode":["SinglePlayer","MultiPlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"operatingSystem":"Any","applicationCategory":"Game","contentRating":"Mature: heavy gore, alcohol, fictional drugs and simulated gambling","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Last Round","url":"https://catosun12-tech.github.io/","image":"https://catosun12-tech.github.io/img/share.jpg","description":"A first-person bar game: drink with the regulars, fight them, black out, then walk out into a city with 24 shops to buy from or rob, cars to steal, a casino and police. Plays in the browser and in VR headsets.","genre":["Simulation","Fighting"],"gamePlatform":["Web browser","WebXR headset"],"playMode":["SinglePlayer","MultiPlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"operatingSystem":"Any","applicationCategory":"Game","contentRating":"Mature: heavy gore, alcohol, fictional drugs and simulated gambling","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%233a0f0b'/><path d='M8 6h13l-1.5 21h-10z' fill='%23e8912a'/><path d='M7.6 5h13.8l-.4 6H8z' fill='%23fff1dc'/></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:ital,wght@1,800&display=swap">
 <style>
@@ -52,12 +52,12 @@ footer{font-size:15px}footer p{max-width:80ch}
 </head>
 <body>
 <header>
-  <nav aria-label="Page"><a href="#bar">The bar</a><a href="#alley">The alley</a><a href="#city">The city</a><a href="#friends">Friends</a><a href="#controls">Controls</a></nav>
+  <nav aria-label="Page"><a href="#bar">The bar</a><a href="#alley">The alley</a><a href="#city">The city</a><a href="#crime">Crime</a><a href="#cars">Cars</a><a href="#friends">Friends</a><a href="#controls">Controls</a></nav>
   <div class="lead"><div class="in">
     <h1>Last Round</h1>
     <p>Drink with the regulars. Fight them. Drink until the floor comes up to meet you. A first-person bar game for your browser or VR headset, alone or with up to three friends.</p>
     <a class="btn" href="play/">Play free</a>
-    <p class="fine">Nothing to install, about 50 MB to start, plus 25 MB for the city while you play. For adults: heavy gore, alcohol, drugs, homelessness and gambling with play money.</p>
+    <p class="fine">Nothing to install, about 50 MB to start, plus 60 MB for the city while you play. For adults: heavy gore, crime, alcohol, drugs, homelessness and gambling with play money.</p>
   </div></div>
 </header>
 
@@ -105,17 +105,32 @@ footer{font-size:15px}footer p{max-width:80ch}
   <div class="menu" id="hank"></div>
 </div></section>
 
-<section class="band ox"><div class="in split">
-  <img src="img/cops.webp" width="1600" height="900" loading="lazy" alt="Three police officers aim pistols at the player beside a patrol car with its lights on. Blood spots cover the view">
-  <div><h2>Then the police turn up</h2><p>Hurt someone in the street and you get a star. One or two stars and officers come to arrest you. At three they open fire, and more cars arrive.</p><p>Stay out of sight and the stars fade. Get caught and you lose your weapons and half your money.</p></div>
+<section class="band ox" id="shops"><div class="in split">
+  <img src="img/shops.webp" width="1600" height="900" loading="lazy" alt="Inside a music shop: guitars on the wall, boxes of records, and the owner behind the counter">
+  <div><h2>Twenty-four more doors</h2><p>A pawnshop, a diner, a bank, a jeweller, an arcade, a gym, a fireworks shop and seventeen others. Every one has somebody behind the counter and things on the shelves.</p><p>Buy a guitar and play it. Wear the hockey mask. Get a tattoo, hit the punch machine, deliver a pizza before it goes cold.</p></div>
 </div></section>
 
-<section class="band green" id="week"><div class="in split flip">
+<section class="band green" id="crime"><div class="in split flip">
+  <img src="img/steal.webp" width="1600" height="900" loading="lazy" alt="A jeweller with his hands up while the player, holding a crowbar, smashes a glass case">
+  <div><h2>Or don't pay</h2><p>Wait until the shopkeeper turns round, or throw something across the room so they look the other way. Pick pockets, empty tills, break into cash machines, smash the jewellery cases, drill the bank vault.</p><p>What you take goes in your bag, and Morty at the pawnshop buys all of it. If somebody sees you, they call the police.</p></div>
+</div></section>
+
+<section class="band ox" id="cars"><div class="in split">
+  <img src="img/drive.webp" width="1600" height="900" loading="lazy" alt="A red sports car sliding down a wet street at night with two police cars behind it">
+  <div><h2>Take a car</h2><p>Break into a parked one, or stop one in traffic and throw the driver out. Slide it round corners in the rain, from behind the wheel or from outside the car.</p><p>The police will chase you. Lose them, get a respray, or sell the car to the garage in pieces.</p></div>
+</div></section>
+
+<section class="band green"><div class="in split flip">
+  <img src="img/cops.webp" width="1600" height="900" loading="lazy" alt="Three police officers aim pistols at the player beside a patrol car with its lights on. Blood spots cover the view">
+  <div><h2>Then the police turn up</h2><p>Hurt someone in the street, or get seen stealing, and you get a star. One or two stars and officers come to arrest you. At three they open fire, and more cars arrive.</p><p>Stay out of sight and the stars fade. Get caught and you lose your weapons, your bag and half your money.</p></div>
+</div></section>
+
+<section class="band ox" id="week"><div class="in split">
   <img src="img/week.webp" width="1600" height="900" loading="lazy" alt="Sitting on wet cardboard on the pavement at night, surrounded by empty beer bottles, cans and used needles">
   <div><h2>Seven nights to turn it around</h2><p>Pick Seven nights in the menu and you start broke, behind on the rent and owing three people. Pay up, work shifts for Gus, go to bed sober and make things right before the week runs out.</p><p>People remember what you did to them all week. Get your life together and you move on. If you don't, you end up out on the street. Either way, that's the end.</p></div>
 </div></section>
 
-<section class="band ox" id="friends"><div class="in split">
+<section class="band green" id="friends"><div class="in split flip">
   <img src="img/friends.webp" width="1600" height="900" loading="lazy" alt="Another player, named Sam, raising a pint in the middle of the bar while the regulars drink">
   <div><h2>Bring three friends</h2><p>Open a room from the game's menu and send the link. Up to four of you share the same bar and city, on any mix of computers, phones and headsets.</p><p>Drink together, take on the regulars together, or settle it between yourselves. The bar runs on the computer of whoever opened the room, so it closes when they leave.</p><a class="btn" href="play/">Open a room</a></div>
 </div></section>
@@ -123,12 +138,12 @@ footer{font-size:15px}footer p{max-width:80ch}
 <section class="band" id="controls"><div class="in">
   <h2>How to play</h2>
   <div class="keys" id="keys"></div>
-  <p style="margin-top:32px">For VR, open this page in your headset's browser, press Play free, then Enter VR. If it runs slowly, use the <a href="play/?low">lighter version</a>, which turns off shadows and effects.</p>
+  <p style="margin-top:32px">For VR, open this page in your headset's browser, press Play free, then Enter VR. If it runs slowly, use the <a href="play/?low">lighter version</a>, which turns off shadows and effects. On a computer, Graphics in the game's menu goes up to High.</p>
   <a class="btn" href="play/">Play free</a>
 </div></section>
 </main>
 
-<footer class="band ox"><div class="in"><p>People: Microsoft Rocketbox (MIT). Engine: three.js (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas. Sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente. Lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit. Cars: "Car Concept" by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0, simplified, repainted and with its badges removed. Voices made with Kokoro, music with the FluidR3 soundfont.</p><p>Everyone and everything in the game is fictional.</p></div></footer>
+<footer class="band ox"><div class="in"><p>People: Microsoft Rocketbox (MIT). Engine: three.js and meshoptimizer (MIT). Fridge by Eric Chadwick, Darmstadt Graphics Group, based on "Commercial Fridge" by Sean Thomas. Sofa by Eric Chadwick, Darmstadt Graphics Group, from an original by Fran Calvente. Lamps by Eric Chadwick, © 2023 Wayfair. Those three are CC BY 4.0, resized and re-lit. Cars: "Car Concept" by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0, simplified, repainted and with its badges removed. Voices made with Kokoro, music with the FluidR3 soundfont.</p><p>Everyone and everything in the game is fictional.</p></div></footer>
 
 <script>{
 const rows = (a) => a.map(([n, p, d]) => `<div><dt>${n}</dt><dd class="p">$${p}</dd><dd>${d}</dd></div>`).join('');
@@ -141,9 +156,9 @@ document.getElementById('hank').innerHTML = [
   ['On the bench', [['Combat knife', 25, 'Small and fast.'], ['Crowbar', 40, 'A classic.'], ['Grenade', 75, 'Throw it, then run.'], ['Katana', 250, 'Long reach, clean cuts.'], ['Pistol', 120, 'Same as Nico\'s.'], ['Sawn-off', 200, 'Also same as Nico\'s.']]],
 ].map(([t, a]) => `<div><h3>${t}</h3><dl>${rows(a)}</dl></div>`).join('');
 document.getElementById('keys').innerHTML = [
-  ['Keyboard and mouse', [['WASD', 'walk, Shift to hurry'], ['E', 'pick up, buy, talk, toast, hire, press casino buttons'], ['Left click', 'punch, swing, fire, or hold to drink'],['F', 'throw'], ['Right click', 'block, or throw what you hold'], ['R', 'reload']]],
-  ['VR headset', [['Sticks', 'left walks, click it to run, right turns'], ['Grip', 'hold things, let go mid-swing to throw'], ['Trigger', 'fire a gun, or press a button you point at'], ['A and B', 'A talks, B reloads'], ['Glass', 'bring it to your mouth and tip it'], ['Fists', 'swing for real, raise them to block']]],
-  ['Phone', [['Left side', 'drag to walk'], ['Right side', 'drag to look'], ['Use', 'pick up, buy, talk, toast'], ['Hit', 'punch, fire, or hold to drink'], ['Throw', 'throw, or block with empty hands']]],
+  ['Keyboard and mouse', [['WASD', 'walk, Shift to hurry'], ['E', 'pick up, buy, talk, toast, get in or out of a car'], ['Q', 'steal, or hold somebody up'], ['C', 'duck'], ['Left click', 'punch, swing, fire, or hold to drink'],['F', 'throw'], ['Right click', 'block, or throw what you hold'], ['R', 'reload'], ['In a car', 'WASD drives, Space is the handbrake, V changes the view']]],
+  ['VR headset', [['Sticks', 'left walks, click it to run, right turns'], ['Grip', 'hold things, let go mid-swing to throw'], ['Trigger', 'fire a gun, or press a button you point at'], ['A and B', 'A talks and gets you in or out of a car, B reloads'], ['X', 'steal, or hold somebody up'], ['Driving', 'triggers go and brake, left stick steers'], ['Glass', 'bring it to your mouth and tip it'], ['Fists', 'swing for real, raise them to block']]],
+  ['Phone', [['Left side', 'drag to walk'], ['Right side', 'drag to look'], ['Use', 'pick up, buy, talk, toast'], ['Hit', 'punch, fire, or hold to drink'], ['Throw', 'throw, or block with empty hands'], ['Steal and Duck', 'take without paying, stay low']]],
 ].map(([t, a]) => `<div><h3>${t}</h3><dl>${a.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('');
 }</script>
 </body>

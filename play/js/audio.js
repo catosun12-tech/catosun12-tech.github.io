@@ -4,7 +4,7 @@ export const listener = new THREE.AudioListener();
 const ctx = listener.context, buf = {}, voiceBuf = {};
 let voices = null, blob = null, busFilter, music, crowd, rain, drag = 0, ready = false;
 const SFX = ['clink0','clink1','clink2','smash0','smash1','punch0','punch1','punch2','punch3','whoosh','thud','gulp0','gulp1','gulp2','pour','set','step0','step1','step2','hic','burp','heart','door','splat','crack','pistol','shotgun','dry','reload','chop','gib'];
-const MORE = ['revolver','smg','rifle','hunter','pump','boom','siren','reel','win','lose','card','chip','press','ball'];
+const MORE = ['revolver','smg','rifle','hunter','pump','boom','siren','reel','win','lose','card','chip','press','ball','engine'];
 let hum = null;
 export async function loadMore() { await Promise.all(MORE.concat('traffic').map(async (n) => { buf[n] = await ctx.decodeAudioData(await get(`audio/${n}.mp3`)); })); }
 const get = (u) => fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.arrayBuffer(); });
@@ -53,6 +53,15 @@ export function play(name, pos, vol = 1, rate = 1) {
     p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; g.connect(p); p.connect(listener.getInput());
   } else g.connect(listener.getInput());
   s.start(); return s;
+}
+// small synthesised sounds: piano keys, alarms, drills
+export function tone(f, pos, kind = 'sine', len = .5, vol = .3) {
+  if (ctx.state !== 'running') return; const t = ctx.currentTime, g = ctx.createGain(); let out = g; if (pos) { const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.refDistance = 2.5; p.rolloffFactor = 1; p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; g.connect(p); out = p; } out.connect(listener.getInput());
+  const soft = kind === 'piano' || kind === 'pluck'; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); if (soft) g.gain.exponentialRampToValueAtTime(.0008, t + len); else { g.gain.setValueAtTime(vol, t + len * .8); g.gain.exponentialRampToValueAtTime(.0008, t + len); }
+  for (const [m, a] of soft ? [[1, 1], [2.001, .45], [3.003, .2], [4.01, kind === 'pluck' ? .22 : .07]] : [[1, 1]]) { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = soft ? (kind === 'pluck' ? 'triangle' : 'sine') : kind; o.frequency.value = f * m; q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + len + .02); }
+}
+export function loopAt(name, pos, vol = 1, rate = 1) { // returns the way to stop it
+  if (!buf[name]) return () => {}; const a = pos ? new THREE.PositionalAudio(listener) : new THREE.Audio(listener), o = new THREE.Object3D(); a.setBuffer(buf[name]); a.setLoop(true); a.setVolume(vol); a.setPlaybackRate(rate); if (pos) { a.setRefDistance(2.4); a.setRolloffFactor(1.2); o.position.copy(pos); } o.add(a); o.updateMatrixWorld(true); a.play(); const f = () => { a.stop(); a.disconnect(); }; f.a = a; return f;
 }
 export const CLINK = ['clink0','clink1','clink2'], SMASH = ['smash0','smash1'], PUNCH = ['punch0','punch1','punch2','punch3'], GULP = ['gulp0','gulp1','gulp2'], STEP = ['step0','step1','step2'];
 

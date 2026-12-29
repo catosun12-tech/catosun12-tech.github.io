@@ -159,10 +159,10 @@ export function stepProp(d, dt, game) {
     if (spd > 2) for (const p of game.all()) {
       if (d.thrower === p || p.exploded) continue;
       const H = p.state === 'ko' ? p.rag.I.head.x : p.headPos(new V3()), C = p.chest(new V3()), zh = H.distanceTo(c0) < .17;
-      if (zh || C.distanceTo(c0) < .24) { const dir = d.vel.clone().normalize(); p.hit(dir, Math.min(46, spd * (d.kind.bottle ? 5.5 : 4.2) * (zh ? 1.3 : .8)), zh ? 'head' : 'body', c0.clone(), !d.kind.goods); A.play(A.PUNCH, c0, .8); game.breakProp(d, dir); return; }
+      if (zh || C.distanceTo(c0) < .24) { const dir = d.vel.clone().normalize(); p.hit(dir, Math.min(46, spd * (d.kind.bottle ? 5.5 : 4.2) * (zh ? 1.3 : .8)), zh ? 'head' : 'body', c0.clone(), !d.kind.goods); A.play(A.PUNCH, c0, .8); if (d.kind.loot && !d.kind.frag) { d.thrower = p; d.vel.multiplyScalar(-.2); return; } game.breakProp(d, dir); return; }
     }
     if (!nrm) continue;
-    const vn = d.vel.dot(nrm); if (vn > 0) continue; if (-vn > 3.1) { game.breakProp(d); return; }
+    const vn = d.vel.dot(nrm); if (vn > 0) continue; if (-vn > 1.2 && game.noise) game.noise(c0); if (-vn > 3.1 && (!d.kind.loot || d.kind.frag)) { game.breakProp(d); return; }
     if (nrm === UP) d.position.y += sup - (c0.y - half) + .0005;
     d.vel.addScaledVector(nrm, -vn * 1.25); d.vel.multiplyScalar(nrm === UP ? .72 : .9); d.spin.multiplyScalar(.6);
     if (-vn > .5) A.play(d.kind.bottle || -vn > 1.4 ? A.CLINK : 'set', c0, Math.min(.7, -vn * .25));
@@ -178,7 +178,7 @@ const std = (o) => { const m = new THREE.MeshStandardMaterial(o); m.onBeforeComp
 function label(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 const word = (x, t, X, Y, px, col) => { x.font = `800 ${px}px "Alegreya Sans", system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
 const wrap = (bg, a, b, ink, band) => label(512, 256, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = band; x.fillRect(0, h * .66, w, h * .2); for (const X of [128, 384]) { word(x, a, X, h * .3, 62, ink); word(x, b, X, h * .52, 34, ink); } });
-const MAKE = {
+export const MAKE = {
   apple: () => [[W.lathe([[0, .010], [.012, .002], [.026, .010], [.036, .034], [.0355, .050], [.026, .068], [.012, .072], [0, .062]], 24), std({ color: 0xb01c14, roughness: .32 })], [new THREE.CylinderGeometry(.0014, .002, .022, 6).translate(.001, .072, 0), std({ color: 0x3a2412, roughness: .9 })]],
   crisps: () => { const g = new THREE.PlaneGeometry(.135, .19, 14, 18), b = g.attributes.position, back = g.clone().rotateY(Math.PI); for (const [q, s] of [[g, 1], [back, -1]]) { const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / .0675, w = p.getY(i) / .095; p.setZ(i, s * .026 * Math.pow(Math.max(0, (1 - u * u) * (1 - w * w * w * w)), .6) + .0016 * Math.sin(u * 9 + w * 14) * (1 - w * w)); } q.translate(0, .095, 0); q.computeVertexNormals(); } const m = std({ roughness: .3, metalness: .35, map: label(384, 512, (x, w, h) => { x.fillStyle = '#c8281c'; x.fillRect(0, 0, w, h); x.fillStyle = '#f4c02c'; x.beginPath(); x.ellipse(w / 2, h * .66, 130, 92, -.2, 0, 7); x.fill(); word(x, 'Night Owl', w / 2, h * .2, 62, '#fff4d8'); word(x, 'CHIPS', w / 2, h * .36, 82, '#ffe08a'); word(x, 'sea salt', w / 2, h * .66, 54, '#7a1a10'); x.fillStyle = '#d9d4c8'; x.fillRect(0, 0, w, 16); x.fillRect(0, h - 16, w, 16); }) }); return [[g, m], [back, m]]; },
   sandwich: () => { const o = [], tri = (y0, y1, k, c, r = .85) => { const s = new THREE.Shape(); s.moveTo(-.055 * k, 0); s.lineTo(.055 * k, 0); s.lineTo(0, .078 * k); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: true, bevelSize: .0015, bevelThickness: .0015, bevelSegments: 1 }).translate(0, .012, y0); o.push([g, std({ color: c, roughness: r })]); }; tri(-.026, -.012, 1, 0xc79a5c); tri(-.011, -.006, 1.03, 0x4c8a2a); tri(-.005, .001, .98, 0xc8604a); tri(.002, .006, 1.02, 0xe8b83a, .5); tri(.008, .022, 1, 0xc79a5c); return o; },

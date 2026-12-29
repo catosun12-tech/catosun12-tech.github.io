@@ -173,3 +173,24 @@ WEEK={
 'kyle':{'sore':["My jaw still clicks, you know. I'm telling everyone."],'fond':["Oh, it's you. I only ate half your dinner today. That's friendship."],'forgive':["Yeah, yeah. Sorry accepted. Can I borrow twenty bucks?"],'rent':["Rent? I thought you were paying that. For both of us. Forever."]},
 }
 for w in WEEK:L[w].update(WEEK[w])
+# ---- the shops, and what crime sounds like
+CAST.update({'shopm1':('am_santa',1.08),'shopm2':('bm_fable',.98),'shopf1':('af_heart',1.05),'shopf2':('bf_emma',1.0)})
+_shop={
+ 'sold':["Pleasure doing business.","There you go. Mind how you go."],'skint':["You're a little short, friend.","That is not enough money."],
+ 'chat':["Slow night. Rain keeps the honest ones home.","Three break-ins on this street this week. Three!"],
+ 'mad':["Hey! Are you out of your mind?","That's it. Get out of my shop!"],'taunt':["You picked the wrong shop!","I've got a bat somewhere!"],
+ 'hurt':["Ow!","Argh!"],'win':["And stay out!"],'peace':["Fine. Fine! We're good."],'watch':["Not in here, please!"],
+ 'thief':["Hey! Put that back!","Thief! I saw that!","I'm calling the police!"],'robbed':["Okay, okay! Take it! Just don't shoot!","Easy! The money's yours!"],'alarm':["That's the alarm. They're on their way.","You won't get two blocks!"],
+ 'sus':["Can I help you with something?","I'm watching you, you know."],'sore':["You've got some nerve coming back here."],'sell':["I didn't see you, you didn't see me.","Fell off a truck, did it? Lovely."]}
+import copy
+for w in('shopm1','shopm2','shopf1','shopf2'):L[w]=copy.deepcopy(_shop)
+for w,d in {
+'shopm2':{'g_pawn':"Second Chance Pawn. I buy anything. I ask nothing.",'g_hardware':"Evening. Crowbars are by the wall. For doors, I assume.",'g_halo':"Good evening. Do look. Please don't lean on the glass.",'g_iron':"Welcome to the Iron House. Mind the floor, it's mostly sweat.",'g_nine':"Bring me a car. I won't ask whose.",'g_lowe':"Try anything you like. Except Stairway.",'g_sports':"Need a bat? For baseball, I mean.",'g_bang':"No smoking. I cannot say that loudly enough."},
+'shopm1':{'g_liquor':"Bottom Shelf. It's a name and a promise.",'g_volt':"Everything here fell in price today. Some of it just fell.",'g_arcade':"Dollar a go. High score's been mine since spring.",'g_bank':"First City Bank. Your money is safer than you are.",'g_pizza':"Hot slices! Or grab a delivery, I'm short a driver.",'g_toys':"Welcome to Tin Robot. The dinosaurs bite. Kidding.",'g_party':"Masks, hats, balloons. No questions about the masks.",'g_bail':"Whatever they say you did, you didn't. That'll be sixty dollars."},
+'shopf1':{'g_diner':"Sit anywhere, hon. Coffee's hot, the pie's better.",'g_thread':"New coat, new person. That's what I tell everyone.",'g_chemist':"Bandages are on the left. You look like you'll need them.",'g_petal':"Flowers fix more than you'd think."},
+'shopf2':{'g_bakery':"Everything's fresh. Well. Everything's from today.",'g_wash':"Cold water for blood. Just so you know.",'g_rose':"Sit down, pick something, don't pick a name.",'g_books':"Do come in. Nobody ever does."}}.items():
+    for k,t in d.items():L[w][k]=[t]
+L['manx'].update({'mugged':["Take it! Take the wallet!","Please, I've got nothing else!"],'pick':["Hey! Get your hand out of my pocket!"],'deal':["Yeah, alright. Quick, before someone looks."],'nodeal':["No thanks. And I never saw you."],'carjack':["My car! Somebody stop them!"],'gift':["For me? Huh. Thank you."]})
+L['womx'].update({'mugged':["Okay! Here, take it!","Just take the bag and go!"],'pick':["Excuse me? That's my purse!"],'deal':["Fine. Give it here, quickly."],'nodeal':["Absolutely not. Walk away."],'carjack':["That's my car! Help!"],'gift':["Oh, that's lovely. Thank you."]})
+L['cop'].update({'bribe':["I was never here. Go home."],'nobribe':["Did you just try to bribe me?"],'car':["Driver! Pull over, now!"]})
+L['copf'].update({'bribe':["Get out of my sight before I count it."],'nobribe':["Bribing an officer. That's a new charge."],'car':["Pull the vehicle over!"]})

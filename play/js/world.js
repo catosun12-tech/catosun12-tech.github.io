@@ -57,7 +57,7 @@ export const gate = { open: false, a: 0, L: null, R: null, c: null }; let bounds
 export const movers = []; // boxes that drive around
 // colliders by 4 m square, so a big city costs no more than a small room
 const NS = 4, NX = 50, NZ = 48, NX0 = -12, NZ0 = -88, NONE = []; let cells = null;
-export function rebuildNear() { cells = Array.from({ length: NX * NZ }, () => []); for (const c of colliders) { const i0 = Math.floor((c.a.x - .7 - NX0) / NS), i1 = Math.floor((c.b.x + .7 - NX0) / NS), j0 = Math.floor((c.a.z - .7 - NZ0) / NS), j1 = Math.floor((c.b.z + .7 - NZ0) / NS); for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) cells[j * NX + i].push(c); } }
+export function rebuildNear() { cells = Array.from({ length: NX * NZ }, () => []); for (const c of colliders) { const i0 = Math.floor((c.a.x - 1.1 - NX0) / NS), i1 = Math.floor((c.b.x + 1.1 - NX0) / NS), j0 = Math.floor((c.a.z - 1.1 - NZ0) / NS), j1 = Math.floor((c.b.z + 1.1 - NZ0) / NS); for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) cells[j * NX + i].push(c); } }
 export const near = (p) => { const i = Math.floor((p.x - NX0) / NS), j = Math.floor((p.z - NZ0) / NS); return i < 0 || j < 0 || i >= NX || j >= NZ ? NONE : cells[j * NX + i]; };
 let doorC;
 function buildColliders() {
@@ -86,7 +86,7 @@ function buildGrid() {
   }
 }
 let cg = null, CGW = 0, CGH = 0, CX = 0, CZ = 0;
-export function buildCityGrid(b) { bounds = b; CX = -4; CZ = b.z0; CGW = Math.ceil(b.x1 - CX); CGH = Math.ceil(b.z1 - b.z0); cg = new Uint8Array(CGW * CGH); const p = new V3(); for (let j = 0; j < CGH; j++) for (let i = 0; i < CGW; i++) { p.set(CX + i + .5, 0, CZ + j + .5); for (const c of near(p)) if (c.a.y < 1.5 && p.x > c.a.x - .24 && p.x < c.b.x + .24 && p.z > c.a.z - .24 && p.z < c.b.z + .24) { cg[j * CGW + i] = 1; break; } } }
+export function buildCityGrid(b, doors = []) { bounds = b; CX = -4; CZ = b.z0; CGW = Math.ceil(b.x1 - CX); CGH = Math.ceil(b.z1 - b.z0); cg = new Uint8Array(CGW * CGH); const p = new V3(); for (let j = 0; j < CGH; j++) for (let i = 0; i < CGW; i++) { p.set(CX + i + .5, 0, CZ + j + .5); for (const c of near(p)) if (c.a.y < 1.5 && p.x > c.a.x - .24 && p.x < c.b.x + .24 && p.z > c.a.z - .24 && p.z < c.b.z + .24) { cg[j * CGW + i] = 1; break; } } for (const [x, z] of doors) for (const [a, c] of [[0, 0], [.45, 0], [-.45, 0], [0, .45], [0, -.45]]) cg[Math.floor(z + c - CZ) * CGW + Math.floor(x + a - CX)] = 0; }
 // nothing solid between two points on the floor (h: at this height)
 export function clear(a, b, r = .26, h = 0) { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.ceil(L / .4), p = new V3(); for (let k = 0; k <= n; k++) { p.set(a.x + dx * k / (n || 1), h, a.z + dz * k / (n || 1)); for (const c of near(p)) if (c.name !== 'door' && c.a.y < Math.max(1.5, h) && c.b.y > h && p.x > c.a.x - r && p.x < c.b.x + r && p.z > c.a.z - r && p.z < c.b.z + r) return false; } return true; }
 function cityPath(from, to) {
