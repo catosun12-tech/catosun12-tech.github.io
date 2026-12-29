@@ -34,6 +34,9 @@ details{margin-top:12px}summary{cursor:pointer;min-height:32px;font-weight:700}
 #mp{margin:16px 0 0}#mp label{display:block;font-weight:700}#mp input:not([type=radio]){font:600 17px "Alegreya Sans",system-ui,sans-serif;min-height:46px;padding:0 12px;border:1px solid rgba(251,243,230,.45);border-radius:6px;background:rgba(10,5,4,.7);color:inherit;width:100%;min-width:0}#mp input:focus-visible{outline:3px solid #fff}
 #mp fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}#mp legend{font-weight:700;padding:0 0 4px}#mp fieldset label{position:relative;cursor:pointer}#mp fieldset input{position:absolute;opacity:0}#mp img{display:block;border-radius:6px;border:3px solid transparent;object-fit:cover}#mp input:checked+img{border-color:#f0b45c}#mp input:focus-visible+img{outline:3px solid #fff}
 #mp .row{display:flex;gap:8px;margin-bottom:10px}#mp .row button{flex:none;padding:0 16px;min-height:46px}#mp p{margin:0 0 6px;font-size:16px}
+#mode{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#mode legend{grid-column:1/-1}#mode legend{font-weight:700;padding:0 0 6px}#mode label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid rgba(255,255,255,.18);border-radius:6px;cursor:pointer;font-weight:700}#mode label:has(:checked){border-color:#f0b45c}#mode label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}#mode input{accent-color:#f0b45c;width:18px;height:18px;margin:3px 0 0;flex:none}#mode small{display:block;font-size:15px;font-weight:400;opacity:.85}
+#week{position:fixed;left:18px;top:16px;width:250px;padding:10px 14px;border-radius:8px;background:rgba(14,9,7,.62);font-size:16px;pointer-events:none}#week[hidden]{display:none}body:not(.playing) #week{display:none}#week h2{font:700 18px/1.2 "Alegreya Sans",system-ui,sans-serif;color:#e9b872;margin:0 0 6px}#week ul{list-style:none;margin:0;padding:0}#week li{display:flex;justify-content:space-between;gap:10px;line-height:1.45}#week b{font-variant-numeric:tabular-nums;white-space:nowrap}#week .done{color:#8fe388}
+.carded #hud,.carded #cross,.carded #week,.carded #hint{visibility:hidden}#card p{max-width:34em;margin-inline:auto}#card.end{pointer-events:auto}#cardX{margin:22px auto 0;justify-self:center}#cardX[hidden]{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head>
@@ -42,6 +45,7 @@ details{margin-top:12px}summary{cursor:pointer;min-height:32px;font-weight:700}
 <main id="menu"><div>
   <h1>Last Round</h1>
   <p>Take a drink off the bar, toast a regular, throw a punch. Ray keeps pouring until you hit the floor. Out the front door, Nico sells stranger things and four weapons, and Roxy will keep you company for a price. Past the gate is the city: your flat on one side of the bar and a grocery store on the other, a casino across the road, Hank's gun shop to the right, and police who take an interest.</p>
+  <fieldset id="mode"><legend>How do you want to play?</legend><label><input type="radio" name="mode" value="free" checked><span>One long night<small>Do whatever you like.</small></span></label><label><input type="radio" name="mode" value="week"><span><span id="weekGo">Seven nights</span><small>Get your life together in a week, or lose it. On your own only.</small></span></label></fieldset>
   <button id="vr" disabled hidden>Enter VR</button><button id="play" disabled>Play on this screen</button>
   <details id="mp"><summary>Play with friends</summary>
     <label>Your name<input id="mpName" maxlength="16" autocomplete="nickname" placeholder="Stranger"></label>
@@ -58,7 +62,8 @@ details{margin-top:12px}summary{cursor:pointer;min-height:32px;font-weight:700}
 </div></main>
 <div id="hud"><div id="money"><span id="cash">$60</span><span id="stars" role="img"></span><span id="pops" aria-hidden="true"></span></div><div class="row1"><span id="stage">Sober</span><span id="bac">0.00%</span></div><div class="track"><i id="bacbar"></i></div><div class="track"><i id="hpbar"></i></div></div>
 <div id="hint" aria-live="polite"></div><div id="toast" role="status"></div><div id="cross"></div>
-<div id="card"><h2 id="cardT"></h2><p id="cardB"></p></div>
+<div id="week" hidden><h2 id="weekT"></h2><ul id="weekG"></ul></div>
+<div id="card"><h2 id="cardT"></h2><p id="cardB"></p><button id="cardX" hidden>Back to the menu</button></div>
 <div id="pad"><button id="bUse">Use</button><button id="bHit">Hit</button><button id="bThrow">Throw</button></div>
 <script type="module" src="js/main.js"></script>
 </body>

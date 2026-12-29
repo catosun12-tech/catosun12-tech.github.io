@@ -132,6 +132,7 @@ export class NPC {
   speak(k) { if (this.voice) this.voice.stop(); this.voice = A.speak(k, this.headPos(new V3()), clamp(this.drunk * 1.2 - .3)); if (this.voice) { this.bub.say(this.cfg.name, this.voice.text); this.sayEnd = performance.now() + this.voice.dur * 1000 + 700; } }
   ask(a, c, p) { this.game.net.ev({ k: 'act', i: this.game.people.indexOf(this), a, c, p }); return false; } // the host decides what people do
   say(cat, prio = 0) {
+    if (this.game.week) cat = this.game.week.tone(this, cat);
     if (this.game.net.guest) return this.net ? this.ask('say', cat, prio) : false;
     if (this.dead || (this.state === 'ko' && cat !== 'hurt')) return false; if (this.voice && !this.voice.done() && prio <= (this.prio || 0)) return false; if (this.voice) this.voice.stop();
     const k = A.pickLine(this.cfg.voice || this.id, cat); if (!k) return false; this.prio = prio; this.speak(k); this.game.net.ev({ k: 'line', i: this.game.people.indexOf(this), c: k }); return true;
@@ -232,7 +233,7 @@ export class NPC {
   cheers() { // the player's glass touched theirs
     if (this.game.net.guest) return this.ask('cheers');
     if (this.state === 'fight' && !this.foe) { this.state = 'return'; this.path = null; this.anger = 0; this.say('peace', 4); this.game.onPeace(this); return; }
-    if ((this.state !== 'home' && this.state !== 'follow') || this.cheerT > 0) return; this.cheerT = 7; this.say(this.drunk > .6 && Math.random() < .4 ? 'drunk' : 'cheers', 2); this.mood.smileT = 5; setTimeout(() => this.drink(), 1300);
+    if ((this.state !== 'home' && this.state !== 'follow') || this.cheerT > 0) return; this.cheerT = 7; if (this.game.week && this.who.me) this.game.week.kind(this); this.say(this.drunk > .6 && Math.random() < .4 ? 'drunk' : 'cheers', 2); this.mood.smileT = 5; setTimeout(() => this.drink(), 1300);
   }
   drink() {
     if ((this.state !== 'home' && this.state !== 'follow') || !this.glass || !this.glass.visible || this.drinking) return; this.drinking = true; const n = this.clip('drink_drinking'), g = this.glass, end = () => { this.drinking = false; this.drunk = Math.min(1.1, this.drunk + .09); g.level = Math.max(0, g.level - .34); if (g.level < .1) setTimeout(() => { if (this.glass === g) g.level = 1; }, 9000); this.arm = this.clip('drink_idle'); this.armT = 0; if (!this.seated) this.play(this.idle(), .5); };
@@ -241,7 +242,7 @@ export class NPC {
   }
   hire() { if (this.game.net.guest) return this.ask('hire'); this.boss = this.game.hitBy || this.game.me; this.state = 'follow'; this.hired = 240; this.path = null; this.met = true; this.say('hired', 3); }
   sendHome(line) { this.foe = null; this.hired = 0; this.state = 'return'; this.path = null; if (this.glass) this.glass.visible = false; this.armKeep = false; if (line) this.say(line, 3); }
-  talkTo() { if (this.game.net.guest) return this.ask('talkTo'); if (this.state === 'follow') { this.gesture = 3; this.say('chat', 1); return; } if (this.state !== 'home') return; this.say(this.cfg.bar ? ((this.game.hitBy || this.game.me).drunk > .7 ? 'cutoff' : 'greet') : this.drunk > .6 ? 'drunk' : !this.met ? 'greet' : 'chat', 1); this.met = true; this.gesture = 3; }
+  talkTo() { if (this.game.net.guest) return this.ask('talkTo'); if (this.game.week && this.game.week.talk(this)) return; if (this.state === 'follow') { this.gesture = 3; this.say('chat', 1); return; } if (this.state !== 'home') return; this.say(this.cfg.bar ? ((this.game.hitBy || this.game.me).drunk > .7 ? 'cutoff' : 'greet') : this.drunk > .6 ? 'drunk' : !this.met ? 'greet' : 'chat', 1); this.met = true; this.gesture = 3; }
   think(dt) {
     const G = this.game; if (G.net.guest) return this.follow(dt); this.who = this.pick(); if (this.foe && this.foe.state !== 'fight') { const won = this.foe.state === 'ko'; this.foe = null; if (this.state === 'fight') { this.state = this.hired > 0 ? 'follow' : 'return'; this.path = null; this.punch = null; if (won) this.say('win', 2); } } const P = this.foe ? this.foe.headPos(new V3()) : this.who.head, dx = P.x - this.pos.x, dz = P.z - this.pos.z, dist = Math.hypot(dx, dz), facing = Math.atan2(dx, dz); this.t += dt; this.cheerT = Math.max(0, (this.cheerT || 0) - dt); this.drunk = Math.max(.1, this.drunk - dt * .0012); this.cool -= dt; let lookW = 0;
     if (this.cfg.brain) { const r = this.cfg.brain(this, dt, dist, facing); if (r !== undefined) return r; }

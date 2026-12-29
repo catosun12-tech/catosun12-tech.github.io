@@ -157,3 +157,19 @@ L={
  'taunt':["I stack shelves all night! I'm stronger than I look!","Get out of my shop!"],
  'hurt':["Ow!","Agh!","Oof!"],'win':["Clean-up on aisle one."],'peace':["Fine. But you're still paying for that."],'watch':["Take it outside! Not in the chips!"]},
 }
+
+# Seven nights: what people say when they remember you
+WEEK={
+'ray':{'sore':["I saw what you did in here. I'm still pouring, but I'm watching."],'fond':["Good to see you upright. You're doing all right this week."]},
+'dale':{'sore':["You hit me. I'm not laughing that off.","Keep walking, buddy. I remember."],'fond':["There's my buddy! Thanks for the other night."],'owe':["You still owe me forty bucks from last month. I haven't forgotten."],'square':["Well, I'll be. Forty on the nose. We're square, buddy."],'forgive':["Alright. Takes guts to say sorry. Don't do it again."]},
+'renee':{'sore':["You put your hands on me and you want to chat? No."],'fond':["You've been decent this week. I noticed."],'owe':["Last time you were drunk you said things I won't repeat. Come back sober. More than once."],'half':["Sober. Okay. One night doesn't prove anything. Come see me again."],'square':["Two nights, clear eyes. Okay. I believe you. Apology accepted."],'reek':["I can smell it on you from here. Try again when you're sober."],'forgive':["I accept the apology. I haven't forgotten, though."]},
+'walt':{'sore':["I'm an old man and you hit me. Shame on you."],'fond':["Ah, it's you. Sit down, sit down."],'owe':["You promised you'd bring me a coffee and sit a while. That was in the spring."],'square':["You remembered. Black, no sugar. You're a good kid, you know that?"],'forgive':["At my age you don't have time for grudges. Forgiven."]},
+'vince':{'sore':["Round two? No? Then get out of my face."],'fond':["You're alright. Don't tell anyone I said that."],'forgive':["Fine. It was a decent punch, anyway."]},
+'marcus':{'sore':["We're not cool. You know why."],'fond':["Hey, good to see you again."],'forgive':["Okay. We're good. Just don't make me regret it."]},
+'jess':{'sore':["No. I remember what you did. Leave me alone."],'fond':["Oh good, it's you. You were nice the other night."],'forgive':["Thanks for saying that. Seriously."]},
+'gary':{'sore':["You? I had to lie to my boss about this eye."],'fond':["Hey, hey! My favourite person in this place."],'forgive':["Water under the bridge. Or beer. Beer under the bridge."]},
+'gus':{'sore':["You're barred. You know what you did."],'fond':["Evening. Always good to see my best worker."],'forgive':["Alright. You can come back in. One more chance."],'job':["There's work if you want it. Boxes are in the corner. Sixty dollars for the lot."],'paid':["That's all of it? Good work. Here's your sixty."],'reek':["You're not stacking shelves in that state. Come back sober."]},
+'hank':{'sore':["You've got some nerve coming back in here."],'forgive':["Apology noted. Hands where I can see them."]},
+'kyle':{'sore':["My jaw still clicks, you know. I'm telling everyone."],'fond':["Oh, it's you. I only ate half your dinner today. That's friendship."],'forgive':["Yeah, yeah. Sorry accepted. Can I borrow twenty bucks?"],'rent':["Rent? I thought you were paying that. For both of us. Forever."]},
+}
+for w in WEEK:L[w].update(WEEK[w])

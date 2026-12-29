@@ -51,6 +51,19 @@ The gate at the end of the alley opens once the city has loaded. Nine blocks, a 
 
 In a headset, money, wins and losses, stars, health, ammo, hints and messages float in front of you (`js/hud.js`).
 
+## Seven nights
+
+Pick **Seven nights** in the menu. You play alone, and there is no free play afterwards. You start in the flat with $20. A night runs from 6 pm to 4 am and takes six minutes. Going to bed ends it. Four things have to be done by the end of the seventh night:
+
+- **Rent**: $300, paid at the notice on the fridge, up to $50 at a time.
+- **Sober nights**: go to bed sober four times. Anything from Nico spoils that night.
+- **Shifts at the grocery**: three, one per night. Carry five boxes from the corner to the glowing shelves for $60. Gus won't have you drunk.
+- **People made up with**: pay Dale back $40, bring Walt a coffee, and see Renee sober on two different nights.
+
+People remember who you hit. They stay angry, and Gus and Hank won't serve you until you say sorry, sober, on a later night. Nobody forgives being killed. A knockout costs an hour and a half, a blackout two and a half hours, and an arrest the rest of the night.
+
+Finish all four and you move on as soon as you next sleep. Otherwise you lose the flat and end up on the street. The week is saved in the browser each night and wiped, along with everyone's memory, when it ends. Code and numbers: `js/week.js`.
+
 ## Multiplayer
 
 Up to four players. Open **Play with friends** in the menu, press **Open a room** and send the link, or type the six-character code on the other device.
